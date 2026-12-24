@@ -686,8 +686,9 @@ impl Drop for WriterCore {
 ///
 /// The writer picks up schema changes: an `updated_schema` from BigQuery, or a field with no
 /// column, makes it encode the next batches against the new schema. A dropped column is not
-/// seen in time: BigQuery accepts its values and drops them silently for about 9 seconds
-/// before it rejects the rows, so drop a column only after every writer has stopped sending it.
+/// seen in time. For about 9 seconds BigQuery accepts its values and reports no error, but they
+/// are lost, and then it rejects the rows. Therefore drop a column only after every writer has
+/// stopped sending it.
 ///
 /// [`finish`]: BigQueryStreamingWriter::finish
 /// [`finalize`]: BigQueryStreamingWriter::finalize
@@ -761,10 +762,13 @@ impl<T> BigQueryStreamingWriter<T> {
         self.core.flush().await.map(|_| ())
     }
 
-    /// Flushes, waits for every acknowledgement, and closes the stream: the default stream is
-    /// left as it is, a committed one is finalized, a buffered one is flushed up to its last
-    /// written row and finalized, so every written row becomes readable, and a pending one is
-    /// finalized and committed.
+    /// Flushes, waits for every acknowledgement, and closes the stream according to the mode:
+    ///
+    /// - the default stream is left as it is;
+    /// - a committed one is finalized;
+    /// - a buffered one is flushed up to its last written row and finalized, so every written
+    ///   row becomes readable;
+    /// - a pending one is finalized and committed.
     ///
     /// # Errors
     /// The writer's failure, if it failed for good. In pending mode,

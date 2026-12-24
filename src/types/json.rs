@@ -14,7 +14,7 @@ pub(crate) const TAG_JSON: &str = "BigQueryJson";
 /// serde formats the value is the JSON text as a string.
 ///
 /// In an `Option`, SQL NULL is `None`. JSON `null` is `Some(BigQueryJson(Value::Null))` for a
-/// `T` that can hold `null`, such as `serde_json::Value`, so the two stay apart; for any other
+/// `T` that can hold `null`, such as `serde_json::Value`, so the two stay apart. For any other
 /// `T`, such as a typed struct, the crate's decoder reads JSON `null` as `None`, the same as it
 /// does for a bare `Option<T>` field. Text that does not parse into `T` fails its row with
 /// [`Custom`](crate::errors::BigQueryCodecErrorKind::Custom).

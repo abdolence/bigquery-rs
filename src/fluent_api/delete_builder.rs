@@ -199,11 +199,10 @@ where
     /// # Errors
     /// [`BigQueryError::InvalidParametersError`] before any write, for the field `table` when
     /// the table has no primary key, and for the field `key` when a key does not have one
-    /// value per key column. Otherwise the failure to read the table, or as
-    /// [`BigQueryDeleteObjBuilder::execute`]: a key that does not serialize, such as one for a
-    /// table with a `REQUIRED` column outside the key or a value of the wrong type for a key of
-    /// one column, fails at the write with
-    /// [`BigQueryError::SerializeError`].
+    /// value per key column. Otherwise the failure to read the table, or what
+    /// [`BigQueryDeleteObjBuilder::execute`] returns. A key that does not serialize, such as one
+    /// for a table with a `REQUIRED` column outside the key or a value of the wrong type for a
+    /// key of one column, fails at the write with [`BigQueryError::SerializeError`].
     pub async fn execute(self) -> BigQueryResult<BigQueryWriteSummary> {
         let BigQueryRowChanges {
             params,

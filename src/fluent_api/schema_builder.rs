@@ -76,7 +76,7 @@ impl<'a> BigQuerySchemaBuilder<'a> {
 /// one of the plain calls [`get`](Self::get) and [`delete`](Self::delete), which act on the
 /// table and ignore whatever the chain declared.
 ///
-/// What the chain declares is what `.sync()` makes the table hold; what it leaves undeclared
+/// `.sync()` makes the table hold what the chain declares. What the chain leaves undeclared
 /// (a column, a label, clustering, the primary key, the partitioning, a description or a
 /// default value) is kept as the table has it, and reported unless it is a description, a
 /// default or an expiration.
@@ -91,9 +91,9 @@ impl<'a> BigQuerySchemaBuilder<'a> {
 ///
 /// Drops and renames go in after every writer has stopped sending the column:
 /// [`prune_undeclared`](Self::prune_undeclared) in a second sync once the rollout is done. For
-/// about 9 seconds after a drop, an open writer's values for the column are accepted and lost
-/// silently, then the connection fails with `Input schema has more fields than BigQuery
-/// schema`.
+/// about 9 seconds after a drop, BigQuery accepts an open writer's values for the column and
+/// returns no error, but the values are lost. Then the connection fails with
+/// `Input schema has more fields than BigQuery schema`.
 ///
 /// Readers that pass `selected_fields` with a new or renamed column name fail with `The
 /// following selected fields do not exist` for about 30 seconds after the sync; readers without
@@ -244,8 +244,8 @@ impl<'a> BigQueryTableSchemaBuilder<'a> {
     /// An undeclared nested field or partitioning cannot be removed in place, so with this set
     /// it makes the plan need a recreate.
     ///
-    /// Run it after the rollout: an open writer still sending a dropped column has its values
-    /// accepted and lost silently for about 9 seconds before it fails.
+    /// Run it after the rollout, since an open writer still sending a dropped column gets no error
+    /// for about 9 seconds while its values for that column are lost, and then it fails.
     #[inline]
     pub fn prune_undeclared(mut self) -> Self {
         self.draft.prune = true;

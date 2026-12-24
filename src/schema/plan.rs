@@ -651,8 +651,9 @@ impl Display for BigQueryDroppedData {
 
 /// What `.sync()` did to one table.
 ///
-/// After a recreate, writers opened before it lose rows silently and new writers can get
-/// `NotFound` for minutes; the report does not promise that the table is writable yet.
+/// After a recreate, writers opened before it lose rows that BigQuery still acknowledges, and
+/// new writers can get `NotFound` for minutes; the report does not promise that the table is
+/// writable yet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigQueryTableSyncReport {
     /// The table, with its project resolved.

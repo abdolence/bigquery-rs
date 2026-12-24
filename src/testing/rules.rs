@@ -131,19 +131,19 @@ impl BigQueryFakeRule {
 #[non_exhaustive]
 pub enum BigQueryFakeFault {
     /// Ends the call with a gRPC status before its first response message, as BigQuery does
-    /// for a refused request. The client maps it as it maps BigQuery's own: `NotFound` is a
-    /// [`DataNotFoundError`](crate::errors::BigQueryError::DataNotFoundError), `AlreadyExists`
-    /// a [`DataConflictError`](crate::errors::BigQueryError::DataConflictError), `Aborted`,
-    /// `Unavailable`, `ResourceExhausted`, `Internal`, and `PermissionDenied` or
-    /// `InvalidArgument` with "exceeded rate limits" in the message a retryable
-    /// [`DatabaseError`](crate::errors::BigQueryError::DatabaseError), and anything else one
-    /// that is not retried.
+    /// for a refused request. The client maps it as it maps BigQuery's own. `NotFound` is a
+    /// [`DataNotFoundError`](crate::errors::BigQueryError::DataNotFoundError) and
+    /// `AlreadyExists` a [`DataConflictError`](crate::errors::BigQueryError::DataConflictError).
+    /// `Aborted`, `Unavailable`, `ResourceExhausted` and `Internal` are a retryable
+    /// [`DatabaseError`](crate::errors::BigQueryError::DatabaseError), as are `PermissionDenied`
+    /// and `InvalidArgument` with "exceeded rate limits" in the message. Anything else is a
+    /// `DatabaseError` that is not retried.
     ///
     /// On `AppendRows` it is instead the in-band error of the append request that drew it,
-    /// which the writer handles by its own rules: it sends the request again after `Internal`,
-    /// `Aborted` or `OutOfRange`, takes `AlreadyExists` on a stream written at offsets as the
-    /// request already written, and fails the request's rows on any other code, `Unavailable`
-    /// and `ResourceExhausted` included.
+    /// which the writer handles by its own rules. The writer sends the request again after
+    /// `Internal`, `Aborted` or `OutOfRange`, takes `AlreadyExists` on a stream written at offsets
+    /// as the request already written, and fails the request's rows on any other code,
+    /// `Unavailable` and `ResourceExhausted` included.
     ///
     /// [`status`](Self::status) makes one.
     #[non_exhaustive]

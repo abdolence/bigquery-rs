@@ -245,7 +245,7 @@ impl Serialize for BigQueryDatasetId {
 ///
 /// The rule is the one [`BigQueryDatasetId`] applies: an ID is rejected when it is empty, longer
 /// than 1,024 UTF-8 bytes, or holds a control character or any of `` ` ``, `'`, `"`, `\`, `.`,
-/// `/`, `$` and `@`. Rejecting `$` and `@` keeps a plain table ID from silently becoming a
+/// `/`, `$` and `@`. Rejecting `$` and `@` keeps a plain table ID from being read as a
 /// partition decorator such as `orders$20250101` or a snapshot decorator such as
 /// `orders@1700000000000`. Unicode, spaces and dashes pass; the full naming rules are BigQuery's
 /// to enforce, and an ID it refuses fails at the call that sends it.

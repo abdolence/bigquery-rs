@@ -381,9 +381,9 @@ where
     /// Streams the rows, as [`stream_query_with_errors`](Self::stream_query_with_errors), with
     /// what the job used.
     ///
-    /// The stats are returned beside the stream rather than at its end: the query waits for
-    /// its job to finish before the first row streams, so every figure BigQuery reports is
-    /// known by then, from the `Query` response or from the job a large result is read from.
+    /// The stats are returned beside the stream rather than at its end, because the query waits
+    /// for its job to finish before the first row streams. Every figure BigQuery reports is known
+    /// by then, from the `Query` response or from the job a large result is read from.
     /// What reading the rows cost is on the read's span instead.
     pub async fn stream_query_with_stats<'b>(
         self,

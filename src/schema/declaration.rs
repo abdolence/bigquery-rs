@@ -249,10 +249,10 @@ impl BigQuerySchemaColumn {
     /// Declares that this column used to be called `old_name`.
     ///
     /// When the table has `old_name` and not this column, `.sync()` renames it with DDL and the
-    /// values are kept; once the table has this column, the declaration is a no-op. A writer
-    /// still sending `old_name` after the rename loses that value silently for a few seconds and
-    /// then fails, as for a dropped column, so rename after the writers have moved to the new
-    /// name. Top-level columns only.
+    /// values are kept; once the table has this column, the declaration is a no-op. For a few
+    /// seconds after the rename, a writer still sending `old_name` gets no error but that value
+    /// is lost, and then it fails, as for a dropped column. Rename after the writers have moved
+    /// to the new name. Top-level columns only.
     pub fn renamed_from(self, old_name: impl Into<String>) -> Self {
         Self {
             renamed_from: Some(old_name.into()),
@@ -285,10 +285,10 @@ impl BigQuerySchemaColumnsBuilder {
     /// path the crate's codecs read `T` with. Each field the impl reads is one column, in
     /// declaration order and under its serde name, so `rename`, `rename_all` and `skip` are
     /// followed and an `alias` adds no column. An alias is told from the field's own name by
-    /// building a sample value of the field. An alias on a field without one, as a REQUIRED
-    /// `uuid::Uuid` has none, is told apart only when that field is the struct's one field
-    /// without a sample value and is not `#[serde(default)]`; otherwise each name not told apart
-    /// is refused at its own path with
+    /// building a sample value of the field. Some fields have no sample value, such as a REQUIRED
+    /// `uuid::Uuid`. An alias on such a field is told apart only when that field is the struct's
+    /// one field without a sample value and is not `#[serde(default)]`. Otherwise each name not
+    /// told apart is refused at its own path with
     /// [`UnresolvedAlias`](crate::errors::BigQuerySchemaInferenceErrorKind::UnresolvedAlias).
     ///
     /// Each field maps by the type mapping of the book's "Type mapping" chapter:
@@ -306,8 +306,8 @@ impl BigQuerySchemaColumnsBuilder {
     /// - a struct is a RECORD of its own fields.
     ///
     /// Some columns need [`with`](BigQuerySchemaColumns::with), since the Rust type does not
-    /// tell them apart: NUMERIC, BIGNUMERIC, GEOGRAPHY and JSON held in a `String` infer as
-    /// STRING, and a plain `jiff::civil::Date` or `jiff::civil::DateTime`, a map,
+    /// tell them apart. NUMERIC, BIGNUMERIC, GEOGRAPHY and JSON held in a `String` infer as
+    /// STRING. A plain `jiff::civil::Date` or `jiff::civil::DateTime`, a map,
     /// `serde_json::Value`, an enum with data or a `#[serde(flatten)]` struct infers no type at
     /// all. `.plan()` and `.sync()` refuse a column without an inferred type, before any request,
     /// with [`SchemaInferenceError`](crate::errors::BigQueryError::SchemaInferenceError) naming

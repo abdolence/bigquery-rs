@@ -133,7 +133,8 @@ impl Display for BigQueryJobType {
 
 /// A job as `GetJob` or `ListJobs` returns it.
 ///
-/// A job that failed is still a job: its failure is in [`error`](Self::error), not an `Err`.
+/// A failed job is not an `Err`: the call returns it, with its failure in
+/// [`error`](Self::error).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BigQueryJob {
     /// The job.

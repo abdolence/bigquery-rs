@@ -108,7 +108,7 @@ macro_rules! paths {
 /// Builds the BigQuery column path for one field of `Struct`, converting it to camelCase.
 ///
 /// Use this instead of [`path!`] when the struct carries `#[serde(rename_all = "camelCase")]`,
-/// so the path matches the column name the table actually has.
+/// so the path matches the column name the table has.
 ///
 /// ```rust
 /// use bigquery::path_camel_case;

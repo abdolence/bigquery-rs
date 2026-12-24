@@ -31,13 +31,23 @@ impl<'a> BigQueryFakeQuery<'a> {
     }
 
     /// The named parameter `@name` read as `T`, the way a column of the parameter's type reads
-    /// into a row field: a STRUCT as a struct or map, an ARRAY as a sequence, a RANGE as a
-    /// [`BigQueryRange`](crate::BigQueryRange), NUMERIC as its wrapper, text, a float or a
-    /// whole number, JSON as its document or text, INTERVAL as its wrapper or text, and the
-    /// temporal types as their wrappers or text. Four reads differ from a column's: a temporal
-    /// parameter does not read as an integer, an INT64 parameter also reads as a float, BYTES
-    /// does not read as text, and JSON `null` read as an `Option` of a type that cannot hold
-    /// `null` makes the whole read `None`. Names compare ignoring ASCII case, as in BigQuery.
+    /// into a row field:
+    ///
+    /// - a STRUCT as a struct or map, an ARRAY as a sequence and a RANGE as a
+    ///   [`BigQueryRange`](crate::BigQueryRange);
+    /// - NUMERIC as its wrapper, text, a float or a whole number;
+    /// - JSON as its document or text, INTERVAL as its wrapper or text, and the temporal types
+    ///   as their wrappers or text.
+    ///
+    /// Four reads differ from a column's:
+    ///
+    /// - a temporal parameter does not read as an integer;
+    /// - an INT64 parameter also reads as a float;
+    /// - BYTES does not read as text;
+    /// - JSON `null` read as an `Option` of a type that cannot hold `null` makes the whole read
+    ///   `None`.
+    ///
+    /// Names compare ignoring ASCII case, as in BigQuery.
     ///
     /// `None` when the call has no such parameter, and when its value does not read as `T`.
     pub fn param<T: DeserializeOwned>(&self, name: &str) -> Option<T> {
