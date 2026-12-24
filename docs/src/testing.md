@@ -197,7 +197,7 @@ BigQuery makes them visible for each write mode:
 
 - the default and committed streams: when acknowledged;
 - a buffered stream: up to the last flushed offset;
-- a pending stream: at its commit, and never without one.
+- a pending stream: at its commit. Without a commit they never become visible.
 
 Rows are matched to the table's columns by name, ignoring case, and the fields of a RECORD column
 the same way. Rows written before a column or a RECORD field was added, and flushed or committed

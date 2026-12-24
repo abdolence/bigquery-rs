@@ -225,8 +225,8 @@ let outcome = db
 # }
 ```
 
-Parameter names must be GoogleSQL identifiers: ASCII letters, digits and `_`, not starting with a
-digit.
+Parameter names must be GoogleSQL identifiers: ASCII letters, digits and `_`, starting with a
+letter or `_`.
 
 ### SQL files
 
@@ -542,10 +542,10 @@ println!(
 # }
 ```
 
-A figure BigQuery did not report is `None`, never `0`. The library makes no extra call for the
-stats: every figure comes from a response the query receives anyway. A result answered in the
-first `Query` response has only that response's figures. A larger one also has the figures of the
-job's statistics, which the query reads to find its destination table.
+A figure BigQuery did not report is `None`. It is never filled in as `0`. The library makes no
+extra call for the stats: every figure comes from a response the query receives anyway. A result
+answered in the first `Query` response has only that response's figures. A larger one also has the
+figures of the job's statistics, which the query reads to find its destination table.
 
 `stream_query_with_stats()` returns the stats together with the stream, before any row. The query
 waits for its job to finish before the first row streams, so every job figure is already known

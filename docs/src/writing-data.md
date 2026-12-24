@@ -132,7 +132,7 @@ is sent when one of these comes first:
 - **rows:** it holds `max_batch_rows` rows, if you set it, no limit by default;
 - `flush()` or `finish()` is called.
 
-`max_request_bytes` can be lowered, never raised. BigQuery's limit is 20 MiB per request, and a
+`max_request_bytes` can only be lowered. BigQuery's limit is 20 MiB per request, and a
 request over it is not rejected on its own: it ends the whole connection. So the library counts
 every request's exact size before sending it. A single row too large for a request alone fails
 with `SerializeError` of kind `RowTooLarge` and is never sent.

@@ -313,8 +313,8 @@ table:
 - dropping a nested field;
 - adding or changing the partitioning, or removing it with `prune_undeclared()`.
 
-Without a recreate opt-in `.sync()` refuses such a plan and writes nothing, not even the changes
-that are possible in place. The error is `SchemaChangeRefused`, carrying the plan:
+Without a recreate opt-in `.sync()` refuses such a plan and writes nothing. The changes that are
+possible in place are not applied either. The error is `SchemaChangeRefused`, carrying the plan:
 
 ```rust,no_run
 # use bigquery::*;

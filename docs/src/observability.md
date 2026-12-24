@@ -75,9 +75,9 @@ Be aware the library spans are `DEBUG`, so your filter has to enable that level 
 
 ## Common rules for the fields
 
-- A figure BigQuery did not report is left unrecorded, never recorded as `0`. The two estimates of
-  a read session are the exception: BigQuery sends them as plain numbers, with no way to tell `0`
-  from unset.
+- A figure BigQuery did not report is left unrecorded. The library never records it as `0`. The
+  two estimates of a read session are the exception: BigQuery sends them as plain numbers, with no
+  way to tell `0` from unset.
 - The library makes no call only for the stats. Every figure comes from a response the call
   receives anyway, or is counted locally.
 - No span field carries the SQL text, a parameter value or a row filter. The query span has the

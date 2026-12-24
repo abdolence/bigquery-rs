@@ -8,8 +8,8 @@ The library was compared with Google's own clients on the same machine, region a
 
 The numbers are from 2026-10-05, on `master` after 0.5.0, commit `5f30c65`. They come from three
 runs: the full run of every scenario; the query run, a second run of the query scenarios with `bq`;
-and the rerun of the Arrow write. The numbers depend a lot on the network, so treat them as a
-comparison between the clients on one connection, not as absolute figures.
+and the rerun of the Arrow write. The numbers depend a lot on the network, so treat them only as a
+comparison between the clients on one connection.
 
 ## Method
 
@@ -186,7 +186,7 @@ between runs. Every client moved about 150 MB per scan on the network interface 
 14-16 MB/s.
 
 Python's `to_dataframe()` is the closest Python has to typed rows. It builds a pandas frame with
-typed columns, not row objects.
+typed columns and no row objects.
 
 ## Storage Write
 

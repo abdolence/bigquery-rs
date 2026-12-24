@@ -48,8 +48,8 @@ data may be:
   minutes with background jobs, and a query reads the applied table, which can be up to 10 minutes
   old. If the background jobs fall behind the interval, queries merge at query time again.
 
-Either way a reader sees the merged result, never the raw changes. The pseudo-columns cannot be
-queried.
+Either way a reader sees the merged result. The raw changes are never visible, and the
+pseudo-columns cannot be queried.
 
 ## Creating the table
 
