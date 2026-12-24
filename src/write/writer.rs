@@ -757,7 +757,7 @@ impl<T> BigQueryStreamingWriter<T> {
     ///
     /// # Errors
     /// The writer's failure, if it failed for good. Failed batches are reported on the
-    /// response stream and in the summary, not here.
+    /// response stream and in the summary, and this call does not return them.
     pub async fn flush(&mut self) -> BigQueryResult<()> {
         self.core.flush().await.map(|_| ())
     }

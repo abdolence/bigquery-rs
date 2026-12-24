@@ -3,8 +3,8 @@
 //! column's default value, which is a trusted SQL expression by contract, declared or copied
 //! from the existing table, and is written as one parenthesized operand.
 //!
-//! Numbers in the text (type parameters, range bounds) come from integer fields, never from
-//! caller text.
+//! Numbers in the text (type parameters, range bounds) come from integer fields. Caller text is
+//! never used for them.
 
 use crate::errors::BigQueryError;
 use crate::sql::{quote_identifier, SqlLiteral, TextLiteralKind};

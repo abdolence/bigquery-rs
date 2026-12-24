@@ -14,8 +14,8 @@ use storage::table_field_schema::{Mode as StorageMode, Type as StorageType};
 /// The type of a column, with the parameters that are part of it.
 ///
 /// `Display` prints GoogleSQL type syntax, as in `STRING(10)`, `NUMERIC(10, 2)`,
-/// `RANGE<DATE>` and `STRUCT<a INT64, b ARRAY<STRING>>`. An ARRAY column is the
-/// [`Repeated`](BigQueryFieldMode::Repeated) mode of its element type, not a type of its own.
+/// `RANGE<DATE>` and `STRUCT<a INT64, b ARRAY<STRING>>`. There is no ARRAY variant: an ARRAY
+/// column has its element type and the [`Repeated`](BigQueryFieldMode::Repeated) mode.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum BigQueryFieldType {

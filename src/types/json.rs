@@ -10,8 +10,8 @@ pub(crate) const TAG_JSON: &str = "BigQueryJson";
 /// The crate's codecs need no wrapper on a JSON column: a `String` field is the JSON text as
 /// it is, and any other shape, such as `serde_json::Value` or a typed document, is parsed on
 /// read and printed on write. This wrapper is for the two cases that rule leaves out: a
-/// `BigQueryJson<String>` holds a JSON string parsed into a `String`, not the text, and in other
-/// serde formats the value is the JSON text as a string.
+/// `BigQueryJson<String>` holds a JSON string parsed into a `String`, where a bare `String` field
+/// would hold the JSON text, and in other serde formats the value is the JSON text as a string.
 ///
 /// In an `Option`, SQL NULL is `None`. JSON `null` is `Some(BigQueryJson(Value::Null))` for a
 /// `T` that can hold `null`, such as `serde_json::Value`, so the two stay apart. For any other

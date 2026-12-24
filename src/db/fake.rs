@@ -344,7 +344,7 @@ impl FakeCall {
     }
 
     /// Closes the whole connection without answering, as a response lost in transit: the
-    /// client sees a transport error, not a status. Never returns, since dropping the call
+    /// client sees a transport error and gets no status. Never returns, since dropping the call
     /// while the connection is up would reset only this stream, which reads as `Cancelled`.
     pub async fn drop_connection(self) {
         self.close.notify_one();

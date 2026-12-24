@@ -218,7 +218,7 @@ impl BigQuerySchemaColumn {
         }
     }
 
-    /// The column description. It is always sent as a value, never as SQL.
+    /// The column description. It is always sent as a value, so its text is never read as SQL.
     pub fn description(self, description: impl Into<String>) -> Self {
         Self {
             description: Some(description.into()),

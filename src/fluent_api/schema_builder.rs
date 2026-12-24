@@ -203,7 +203,7 @@ impl<'a> BigQueryTableSchemaBuilder<'a> {
         self
     }
 
-    /// The table description, sent as a value, never as SQL.
+    /// The table description. It is sent as a value, so its text is never read as SQL.
     #[inline]
     pub fn description(mut self, description: impl Into<String>) -> Self {
         self.draft.description = Some(description.into());
