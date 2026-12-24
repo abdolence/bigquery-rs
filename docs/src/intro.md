@@ -39,8 +39,7 @@ To start using the library, see [Getting started](./getting-started.md).
 
 Google has its own Rust crate for BigQuery,
 [google-cloud-bigquery](https://crates.io/crates/google-cloud-bigquery) (0.18.0 at the time of
-writing, October 2026). Both crates work with the same APIs in different ways, so below is what
-each of them provides that the other does not.
+writing, October 2026). Both crates work with the same APIs in different ways.
 
 ### What this crate provides
 
@@ -74,9 +73,10 @@ each of them provides that the other does not.
   as quoted identifiers, tested against a corpus of hostile values and on BigQuery itself. The
   calls that lose data say so in their names: `dangerously_delete_with_contents()`,
   `dangerously_recreate_with_data_loss()`. No unsafe code.
-- **Testing.** A fake BigQuery for your tests, in `bigquery::testing`. The code under test runs
-  its real client against a loopback gRPC server, which answers queries, serves table rows and
-  fails calls as the test scripts it with your own structures. No credentials or network.
+- **Testing.** A fake BigQuery for your tests, in `bigquery::testing`. The code under test keeps
+  its real client, connected to a gRPC server on the loopback interface. The test scripts the
+  answers with your own structures: query results, table rows and failed calls. It needs neither
+  credentials nor network access.
 
 ### What the official crate provides and this one does not
 

@@ -6,10 +6,10 @@ The library was compared with Google's own clients on the same machine, region a
 - Python `google-cloud-bigquery` with `google-cloud-bigquery-storage` and `pyarrow`;
 - the `bq` CLI, for query latency only.
 
-The numbers are from 2026-10-05, on `master` after 0.5.0, commit `5f30c65`: the full run of
-every scenario, a second run of the query scenarios with `bq`, the query run, and a rerun of the
-Arrow write. They depend a lot on the network, so treat them as a comparison between the clients
-on one connection, not as absolute figures.
+The numbers are from 2026-10-05, on `master` after 0.5.0, commit `5f30c65`. They come from three
+runs: the full run of every scenario; the query run, a second run of the query scenarios with `bq`;
+and the rerun of the Arrow write. The numbers depend a lot on the network, so treat them as a
+comparison between the clients on one connection, not as absolute figures.
 
 ## Method
 
@@ -65,7 +65,7 @@ Rust code was built in release mode with rustc 1.98.1.
 ## What each client does
 
 The paths below were checked in each client's source for the versions above, and the harness
-records which one each run actually took:
+records which one each run took:
 
 - **This library:** everything over gRPC. A query goes through the v2 `Query` call with an
   Arrow result and `JOB_CREATION_OPTIONAL` by default (`.job_creation_required()` turns it off);
@@ -180,13 +180,13 @@ Arrow:
 The official crate has no typed Storage Read, so its typed path is a query, and a `SELECT *`
 query bills the table: 215 MB per run. Its `FromRow` took about 1.09 s of the 95 s.
 
-Raw Arrow scans are about the same speed in all three clients, and the library has no advantage
-there. The official crate was 7% slower in this run and 1% faster in the previous one, on
-2026-10-04, so the difference is within the variation between runs. Every client moved about
-150 MB per scan on the network interface at the same 14-16 MB/s.
+Raw Arrow scans are about the same speed in all three clients. The official crate was 7% slower in
+this run and 1% faster in the previous one, on 2026-10-04, so the difference is within the variation
+between runs. Every client moved about 150 MB per scan on the network interface at the same
+14-16 MB/s.
 
-Python's `to_dataframe()` builds a pandas frame with typed columns, not row objects, so it is the
-closest Python has to typed rows rather than the same thing.
+Python's `to_dataframe()` is the closest Python has to typed rows. It builds a pandas frame with
+typed columns, not row objects.
 
 ## Storage Write
 
@@ -219,7 +219,7 @@ noise. Two later sessions on 0.6.0 gave 37.907 s against 35.840 s (10 runs each)
 against 39.607 s (6 runs each), so the order flips. Over all 26 and 25 runs the medians are
 37.58 s and 36.36 s, and a rank test does not tell the two clients apart (z = 1.07).
 
-Both writes are limited by the same thing: how fast BigQuery takes in one `AppendRows` stream.
+Both writes are limited by how fast BigQuery takes in one `AppendRows` stream.
 From here it is about 6 MB/s, one 5.5 MB request acknowledged every 0.9 s or so, with the same
 cadence in both clients. The HTTP/2 window is 1 MiB and TCP had only about 64 KB in flight, so
 neither the client nor the upload of the connection is the limit. Two inserts in parallel, each

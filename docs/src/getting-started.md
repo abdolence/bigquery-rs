@@ -245,7 +245,7 @@ notice.
 
 Leave the location unset unless you need it. BigQuery finds the location of a dataset from the
 dataset itself and the location of a query from the tables it reads. A wrong location fails with
-`DataNotFoundError`, so setting one only adds a way to fail.
+`DataNotFoundError`.
 
 You need it when BigQuery cannot find it by itself, for example for a query that reads no table
 and should run in a particular region. You can set it for every query and job of a client, or for

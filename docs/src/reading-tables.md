@@ -242,7 +242,7 @@ Full example available [here](https://github.com/abdolence/bigquery-rs/blob/mast
 
 One read opens one read session, and BigQuery splits the table into several read streams. Each
 stream runs on its own task: `ReadRows`, the Arrow decode and, for typed reads, the row decode.
-The streams meet in one bounded channel, so a slow consumer slows the read down instead of
+The streams feed one bounded channel, so a slow consumer slows the read down instead of
 buffering the table in memory, and rows from different streams arrive in no particular order.
 
 `BigQueryReadOptions` sets how the session opens:

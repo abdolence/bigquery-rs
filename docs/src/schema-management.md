@@ -88,12 +88,19 @@ generated DDL as one parenthesized expression, so it must never carry text from 
 string default is written as its own quoted literal, `default_value("'none'")`. Descriptions,
 labels and option values are always sent as values or escaped literals.
 
-The library checks only what it needs itself to build the requests: a column without a type, an
-empty column name or one with `.` or a control character, two columns that differ only in case,
-`renamed_from` on a nested field, a partitioning column that is not declared, `cluster_by` or
-`primary_key` with no columns, `partition_expiration` without partitioning and `snapshot_first()`
-without a recreate opt-in. These fail `.plan()` and `.sync()` with `InvalidParametersError`
-before any request. Lengths, naming rules and label rules are left to BigQuery.
+The library checks only what it needs itself to build the requests. Before any request, `.plan()`
+and `.sync()` fail with `InvalidParametersError` for:
+
+- a column without a type;
+- an empty column name, or one with `.` or a control character;
+- two columns that differ only in case;
+- `renamed_from` on a nested field;
+- a partitioning column that is not declared;
+- `cluster_by` or `primary_key` with no columns;
+- `partition_expiration` without partitioning;
+- `snapshot_first()` without a recreate opt-in.
+
+Lengths, naming rules and label rules are left to BigQuery.
 
 ## Inferring the columns from a structure
 
@@ -252,14 +259,12 @@ column or row a sync deleted.
 
 ## One statement owns one table
 
-A chain names exactly one table, and that table is the unit of ownership: `.prune_undeclared()`
-never reaches anything outside it. Several tables need several statements, for example one per
-table in a startup function.
+A chain names exactly one table, and `.prune_undeclared()` never reaches anything outside that
+table. Several tables need several statements, for example one per table in a startup function.
 
 ## What a declaration leaves out
 
-What the chain declares is what `.sync()` makes the table hold. What it leaves undeclared is kept
-as the table has it:
+`.sync()` makes the table hold what the chain declares, and keeps the rest as the table has it:
 
 - an undeclared column, label, clustering, primary key or partitioning is kept and listed under
   `withheld` with `PruneUndeclared`;
@@ -359,8 +364,8 @@ spaces the rest about 2 seconds apart, and the rate-limit errors are retried.
 ## Rolling out a change
 
 BigQuery applies a schema change at once, but running writers and readers see it later. During a
-rolling update old and new replicas run side by side, so a sync that removes a column before the
-old replicas stop is the same as removing it under them.
+rolling update old and new replicas run side by side, so a sync must not remove a column until the
+old replicas, which still use it, have stopped.
 
 So run `.sync()` once per release, in two steps:
 
@@ -409,9 +414,10 @@ What writers and readers see after a sync:
   sync: for 2.1 s in one test and still after 5 minutes in another. A fresh connection accepted
   NULL after 0.4 s and 11.5 s. The library's streaming writer reconnects by itself once it sees
   the relaxed column, so you only need to reconnect other writers before they send NULL.
-- **Dropped columns.** For about 9 seconds after a drop, an open writer's values for the column are
-  accepted and lost silently. Then the connection fails with `Input schema has more fields than
-  BigQuery schema`. That is why a drop waits for the second step.
+- **Dropped columns.** For about 9 seconds after a drop, BigQuery accepts an open writer's values
+  for the column and returns no error, but the values are lost. Then the connection fails with
+  `Input schema has more fields than BigQuery schema`. That is why a drop waits for the second
+  step.
 - **Readers.** A read with selected fields that names a new or renamed column fails with `The
   following selected fields do not exist in the table schema` for about 30 seconds after the sync.
   A read without selected fields sees the change at once.
@@ -444,11 +450,12 @@ When the table has `customer` and no `customer_name`, `.sync()` renames it with 
 the values are kept. Once the table has `customer_name`, the declaration is a no-op, so it can stay
 in the code for a while.
 
-For writers a rename is a drop of the old name: a writer still sending `customer` loses that value
-silently for a few seconds and then fails. `renamed_from(..)` is not held back by
-`.prune_undeclared()`, so the rename runs in whichever sync carries it. Be aware not to add
-`renamed_from(..)` to the declaration the first step runs: add it only to the one used after the
-rollout, once the writers have moved to the new name. Only top-level columns can be renamed.
+For writers a rename is a drop of the old name: for a few seconds a writer still sending
+`customer` gets no error although that value is lost, and then the writer fails.
+`renamed_from(..)` is not held back by `.prune_undeclared()`, so the rename runs in whichever sync
+carries it. Be aware not to add `renamed_from(..)` to the declaration the first step runs: add it
+only to the one used after the rollout, once the writers have moved to the new name. Only top-level
+columns can be renamed.
 
 Full example available [here](https://github.com/abdolence/bigquery-rs/blob/master/examples/schema-sync.rs).
 
@@ -534,8 +541,7 @@ The plan lists the row access policies that will be lost, and `BigQueryRecreate`
 The snapshot is named `<table>_snapshot_<unix seconds>` in the same dataset, and the library never
 deletes it.
 
-These are the limits of a recreate, as measured against BigQuery, and the library does not hide
-any of them:
+These are the limits of a recreate, as measured against BigQuery:
 
 - **`num_rows` lags Storage Write.** Rows written through committed or pending streams show in
   `num_rows` after 60 to 70 seconds, and rows on the default stream can take more than 5 minutes.

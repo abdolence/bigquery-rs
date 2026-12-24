@@ -46,7 +46,7 @@ assert!(BigQueryDatasetId::new("shop.eu").is_err());
 # Ok::<(), bigquery::errors::BigQueryError>(())
 ```
 
-The check is deliberately narrow. An ID is rejected when it is empty, longer than 1,024 bytes, or
+The check is narrow. An ID is rejected when it is empty, longer than 1,024 bytes, or
 holds a control character or any of `` ` ``, `'`, `"`, `\`, `.`, `/`, `$` and `@`, since those
 would change a resource path, a dotted reference or SQL text built from the ID. BigQuery's full
 naming rules are left to BigQuery, so an ID that passes here can still be refused by the call that

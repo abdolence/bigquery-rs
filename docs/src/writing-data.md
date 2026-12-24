@@ -128,7 +128,7 @@ is sent when one of these comes first:
 
 - **size:** the next row would take it over `max_request_bytes`, 19,000,000 bytes by default;
 - **time:** `max_batch_delay` has passed since its first row, 100 ms by default, so the rows of a
-  producer that went quiet still go out;
+  producer that has paused still go out;
 - **rows:** it holds `max_batch_rows` rows, if you set it, no limit by default;
 - `flush()` or `finish()` is called.
 
@@ -292,9 +292,9 @@ committed stream on the first attempt included, is a `WriteStreamError` with Big
 The writer follows the table's schema while it runs. A column added to the table is picked up for
 the next batches, from BigQuery's own notice or when a row has a field the writer did not know.
 
-Be aware not to drop a column while a writer still sends it. BigQuery keeps accepting the values
-for about 9 seconds and drops them silently, before it starts rejecting the rows. Stop every
-writer from sending the column first, then drop it.
+Be aware not to drop a column while a writer still sends it. For about 9 seconds BigQuery keeps
+accepting the values and reports no error, but they are lost. Then it starts rejecting the rows.
+Stop every writer from sending the column first, then drop it.
 
 A field a row leaves out is stored as NULL by default. `missing_value` with
 `BigQueryMissingValue::DefaultValue` asks BigQuery to use the column's default value expression

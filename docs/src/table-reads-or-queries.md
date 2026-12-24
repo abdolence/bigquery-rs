@@ -101,7 +101,7 @@ measured for bytes billed, so do not count on a filter making a table read cheap
 
 ## Many rows from a complex query
 
-A query with joins or aggregates that returns a lot of rows needs no table of your own and no
+A query with joins or aggregates can return a lot of rows without a table of your own or a
 second step. BigQuery writes every query result to a temporary table, and the library reads a
 large one from there through the Storage Read API, in parallel streams, see
 [Where the rows come from](./queries.md#where-the-rows-come-from). Stream the rows instead of

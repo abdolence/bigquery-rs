@@ -183,7 +183,7 @@ fail with `UnsupportedType`.
 
 ### Temporal wrappers
 
-jiff's serde speaks text only, so a plain jiff field is printed as text by the codec and parsed by
+jiff's serde uses text only, so a plain jiff field is printed as text by the codec and parsed by
 jiff, on both read and write. The wrappers keep the jiff types and skip the text:
 
 - `BigQueryTimestamp(pub jiff::Timestamp)`;

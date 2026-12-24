@@ -21,7 +21,7 @@ one for the whole table.
 Use `update()` and `delete()` when:
 
 - you change rows by primary key, and have the whole row for an update;
-- changes come often, one by one or as a steady stream, like mirroring an OLTP database. A CDC
+- changes come often, one by one or continuously, like mirroring an OLTP database. A CDC
   change is a Storage Write API write, so it does not wait in the DML queue below;
 - a change can arrive late or twice, [sequence numbers](#ordering-changes) put them in order;
 - queries can read data up to `max_staleness` old, or pay for merging the changes at query time.
@@ -315,6 +315,6 @@ More on `max_staleness`, its costs and the limits of CDC tables in
 [change data capture](./cdc.md).
 
 Each `execute()` opens a CDC writer and finishes it, which costs a round trip or so. For a
-steady stream of changes keep one writer open with `db.create_cdc_writer(..)` instead.
+continuous stream of changes keep one writer open with `db.create_cdc_writer(..)` instead.
 
 Full example available [here](https://github.com/abdolence/bigquery-rs/blob/master/examples/update-and-delete.rs).

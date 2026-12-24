@@ -2,17 +2,17 @@
 
 BigQuery tables are made for appending rows. Change data capture (CDC) is BigQuery's way to keep
 a table in sync with a changing source instead: each row you write is a change to the row with
-the same primary key, an upsert or a delete, and BigQuery applies the changes for you. There is no
-`MERGE` or `UPDATE` statement to run and no staging table to clean up.
+the same primary key, an upsert or a delete. BigQuery applies the changes for you, without a
+`MERGE` or `UPDATE` statement or a staging table.
 
 The typical use is mirroring an OLTP database into BigQuery as a stream. You read the changes of
 a PostgreSQL or MySQL table from its log, and write each one as it comes. The BigQuery table then
 looks like the source table, with a delay you choose.
 
-This chapter is about the CDC API itself. To update or delete a few rows by primary key,
-`db.fluent().update()` and `db.fluent().delete()` are simpler, see
-[updating and deleting](./update-and-delete.md). When to use CDC and when to run `UPDATE` and
-`DELETE` statements instead, see [CDC or DML queries](./update-and-delete.md#cdc-or-dml-queries).
+To update or delete a few rows by primary key, `db.fluent().update()` and `db.fluent().delete()`
+are simpler than using the CDC API directly, see [updating and deleting](./update-and-delete.md).
+When to use CDC and when to run `UPDATE` and `DELETE` statements instead, see
+[CDC or DML queries](./update-and-delete.md#cdc-or-dml-queries).
 
 ## How it works
 

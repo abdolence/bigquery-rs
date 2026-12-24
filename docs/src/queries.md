@@ -111,13 +111,11 @@ while let Some(batch) = batches.try_next().await? {
 ## Parameters
 
 Values go into the query only as query parameters, which BigQuery binds on its side. The library
-never writes a value into the SQL text, so a value with quotes, backticks, comments or `@x` in it
-is just a value. A corpus of such values is tested on all the parameter forms below, as STRING,
-ARRAY, STRUCT and JSON, against a fake server. Against BigQuery itself a few injection payloads
-are tested as STRING parameters.
+never writes a value into the SQL text, so quotes, backticks, comments or `@x` in a value cannot
+change the statement.
 
-Be aware this protects only the values: SQL you build with `format!` from untrusted input is still
-your SQL.
+Be aware this protects only the values: SQL you build with `format!` from untrusted input is not
+protected.
 
 ### Named parameters
 
@@ -232,7 +230,7 @@ digit.
 
 ### SQL files
 
-A longer statement can live in its own `.sql` file. `sql_file!(path, names...)` embeds the file
+A longer statement can go in its own `.sql` file. `sql_file!(path, names...)` embeds the file
 into the binary at compile time and lists the names of its named parameters. The path is relative
 to the Rust file that calls the macro, the same as `include_str!`, and Cargo rebuilds the crate
 when the file changes.
@@ -388,7 +386,7 @@ A query that ran without a job:
   since it is not a job ID.
 
 BigQuery still creates a job for a query that runs long, a result too large for the response, and
-DML and DDL statements (every one of them got a job in the library's live tests).
+DML and DDL statements.
 
 `.job_creation_required()` makes every query create a job. Use it when the query needs a job
 resource: for job history read through the job calls, for a job ID it is sure to get, or to cancel
@@ -553,8 +551,8 @@ job's statistics, which the query reads to find its destination table.
 waits for its job to finish before the first row streams, so every job figure is already known
 then. What reading the rows cost is on the read's span, see [Observability](./observability.md).
 
-Even a query that reads no table uses slots. On 1,000 generated rows BigQuery reported 0 bytes
-processed and billed, and 25 slot ms answered inline, 152 slot ms read through Storage Read.
+A query that reads no table still uses slots: `total_slot_ms` is above zero when
+`total_bytes_processed` and `total_bytes_billed` are `0`.
 
 Full example available [here](https://github.com/abdolence/bigquery-rs/blob/master/examples/job-stats-tracing.rs).
 
@@ -637,7 +635,7 @@ let batches = db
 ```
 
 By default the read asks for as many streams as the machine has parallelism, with LZ4 compression,
-and BigQuery decides how many it actually gives.
+and BigQuery decides how many it gives.
 
 ## Destination tables
 
@@ -685,12 +683,12 @@ let totals: Vec<CityTotal> = db
 ```
 
 Every terminal works with a destination. The rows are read back from the table through the
-Storage Read API, so after an append they are the whole table's, the rows it held before
-included. `execute()` writes the table and reads nothing back.
+Storage Read API, so after an append you get every row of the table, including the ones it held
+before. `execute()` writes the table and reads nothing back.
 
-Be aware a table keeps no row order, so the rows come back in no particular order, even with
-`ORDER BY` in the query and even for a small result, which never comes inline here. Sort them on
-your side if the order matters.
+Be aware a table keeps no row order. The rows come back in no particular order even with
+`ORDER BY` in the query, and even for a small result, since it never comes inline here. Sort them
+on your side if the order matters.
 
 A write into a table that already holds rows, with `.destination_table(..)`, fails with a
 `DataConflictError`, BigQuery's `AlreadyExists` for that table.
