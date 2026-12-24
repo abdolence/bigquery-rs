@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-ca39a412.js";
+            window.path_to_searchindex_js = "searchindex-64acb7d9.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -187,8 +187,8 @@
 </ul>
 <p>The numbers are from 2026-10-05, on <code>master</code> after 0.5.0, commit <code>5f30c65</code>. They come from three
 runs: the full run of every scenario; the query run, a second run of the query scenarios with <code>bq</code>;
-and the rerun of the Arrow write. The numbers depend a lot on the network, so treat them as a
-comparison between the clients on one connection, not as absolute figures.</p>
+and the rerun of the Arrow write. The numbers depend a lot on the network, so treat them only as a
+comparison between the clients on one connection.</p>
 <h2 id="method"><a class="header" href="#method">Method</a></h2>
 <ul>
 <li><strong>Machine:</strong> Intel Core i7-10700K, 16 threads, 64 GB RAM, Linux 7.2, CPU governor
@@ -388,7 +388,7 @@ this run and 1% faster in the previous one, on 2026-10-04, so the difference is 
 between runs. Every client moved about 150 MB per scan on the network interface at the same
 14-16 MB/s.</p>
 <p>Python’s <code>to_dataframe()</code> is the closest Python has to typed rows. It builds a pandas frame with
-typed columns, not row objects.</p>
+typed columns and no row objects.</p>
 <h2 id="storage-write"><a class="header" href="#storage-write">Storage Write</a></h2>
 <p>1M rows of the scan table’s shape into the default stream, per run.</p>
 <p>From Rust structures, from the full run:</p>

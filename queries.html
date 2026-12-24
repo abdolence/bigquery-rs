@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-ca39a412.js";
+            window.path_to_searchindex_js = "searchindex-64acb7d9.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -373,8 +373,8 @@ let outcome = db
 <span class="boring">let _ = outcome;
 </span><span class="boring">Ok(())
 </span><span class="boring">}</span></code></pre>
-<p>Parameter names must be GoogleSQL identifiers: ASCII letters, digits and <code>_</code>, not starting with a
-digit.</p>
+<p>Parameter names must be GoogleSQL identifiers: ASCII letters, digits and <code>_</code>, starting with a
+letter or <code>_</code>.</p>
 <h3 id="sql-files"><a class="header" href="#sql-files">SQL files</a></h3>
 <p>A longer statement can go in its own <code>.sql</code> file. <code>sql_file!(path, names...)</code> embeds the file
 into the binary at compile time and lists the names of its named parameters. The path is relative
@@ -636,10 +636,10 @@ println!(
 );
 <span class="boring">Ok(())
 </span><span class="boring">}</span></code></pre>
-<p>A figure BigQuery did not report is <code>None</code>, never <code>0</code>. The library makes no extra call for the
-stats: every figure comes from a response the query receives anyway. A result answered in the
-first <code>Query</code> response has only that response’s figures. A larger one also has the figures of the
-job’s statistics, which the query reads to find its destination table.</p>
+<p>A figure BigQuery did not report is <code>None</code>. It is never filled in as <code>0</code>. The library makes no
+extra call for the stats: every figure comes from a response the query receives anyway. A result
+answered in the first <code>Query</code> response has only that response’s figures. A larger one also has the
+figures of the job’s statistics, which the query reads to find its destination table.</p>
 <p><code>stream_query_with_stats()</code> returns the stats together with the stream, before any row. The query
 waits for its job to finish before the first row streams, so every job figure is already known
 then. What reading the rows cost is on the read’s span, see <a href="./observability.html">Observability</a>.</p>

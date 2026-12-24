@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-ca39a412.js";
+            window.path_to_searchindex_js = "searchindex-64acb7d9.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -460,8 +460,8 @@ table:</p>
 <li>dropping a nested field;</li>
 <li>adding or changing the partitioning, or removing it with <code>prune_undeclared()</code>.</li>
 </ul>
-<p>Without a recreate opt-in <code>.sync()</code> refuses such a plan and writes nothing, not even the changes
-that are possible in place. The error is <code>SchemaChangeRefused</code>, carrying the plan:</p>
+<p>Without a recreate opt-in <code>.sync()</code> refuses such a plan and writes nothing. The changes that are
+possible in place are not applied either. The error is <code>SchemaChangeRefused</code>, carrying the plan:</p>
 <pre><code class="language-rust no_run"><span class="boring">use bigquery::*;
 </span><span class="boring">use bigquery::errors::BigQueryError;
 </span><span class="boring">const SHOP: BigQueryDatasetId = BigQueryDatasetId::from_static("shop");

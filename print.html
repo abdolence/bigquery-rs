@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-ca39a412.js";
+            window.path_to_searchindex_js = "searchindex-64acb7d9.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -980,8 +980,8 @@ let outcome = db
 <span class="boring">let _ = outcome;
 </span><span class="boring">Ok(())
 </span><span class="boring">}</span></code></pre>
-<p>Parameter names must be GoogleSQL identifiers: ASCII letters, digits and <code>_</code>, not starting with a
-digit.</p>
+<p>Parameter names must be GoogleSQL identifiers: ASCII letters, digits and <code>_</code>, starting with a
+letter or <code>_</code>.</p>
 <h3 id="sql-files"><a class="header" href="#sql-files">SQL files</a></h3>
 <p>A longer statement can go in its own <code>.sql</code> file. <code>sql_file!(path, names...)</code> embeds the file
 into the binary at compile time and lists the names of its named parameters. The path is relative
@@ -1243,10 +1243,10 @@ println!(
 );
 <span class="boring">Ok(())
 </span><span class="boring">}</span></code></pre>
-<p>A figure BigQuery did not report is <code>None</code>, never <code>0</code>. The library makes no extra call for the
-stats: every figure comes from a response the query receives anyway. A result answered in the
-first <code>Query</code> response has only that response’s figures. A larger one also has the figures of the
-job’s statistics, which the query reads to find its destination table.</p>
+<p>A figure BigQuery did not report is <code>None</code>. It is never filled in as <code>0</code>. The library makes no
+extra call for the stats: every figure comes from a response the query receives anyway. A result
+answered in the first <code>Query</code> response has only that response’s figures. A larger one also has the
+figures of the job’s statistics, which the query reads to find its destination table.</p>
 <p><code>stream_query_with_stats()</code> returns the stats together with the stream, before any row. The query
 waits for its job to finish before the first row streams, so every job figure is already known
 then. What reading the rows cost is on the read’s span, see <a href="#observability">Observability</a>.</p>
@@ -1664,7 +1664,7 @@ producer that has paused still go out;</li>
 <li><strong>rows:</strong> it holds <code>max_batch_rows</code> rows, if you set it, no limit by default;</li>
 <li><code>flush()</code> or <code>finish()</code> is called.</li>
 </ul>
-<p><code>max_request_bytes</code> can be lowered, never raised. BigQuery’s limit is 20 MiB per request, and a
+<p><code>max_request_bytes</code> can only be lowered. BigQuery’s limit is 20 MiB per request, and a
 request over it is not rejected on its own: it ends the whole connection. So the library counts
 every request’s exact size before sending it. A single row too large for a request alone fails
 with <code>SerializeError</code> of kind <code>RowTooLarge</code> and is never sent.</p>
@@ -2277,8 +2277,8 @@ sees the latest data and pays for that merge;</li>
 minutes with background jobs, and a query reads the applied table, which can be up to 10 minutes
 old. If the background jobs fall behind the interval, queries merge at query time again.</li>
 </ul>
-<p>Either way a reader sees the merged result, never the raw changes. The pseudo-columns cannot be
-queried.</p>
+<p>Either way a reader sees the merged result. The raw changes are never visible, and the
+pseudo-columns cannot be queried.</p>
 <h2 id="creating-the-table"><a class="header" href="#creating-the-table">Creating the table</a></h2>
 <p>Declare the primary key with <code>schema()</code>, and set <code>max_staleness</code> with a DDL statement:</p>
 <pre><code class="language-rust no_run"><span class="boring">use bigquery::*;
@@ -2721,8 +2721,8 @@ table:</p>
 <li>dropping a nested field;</li>
 <li>adding or changing the partitioning, or removing it with <code>prune_undeclared()</code>.</li>
 </ul>
-<p>Without a recreate opt-in <code>.sync()</code> refuses such a plan and writes nothing, not even the changes
-that are possible in place. The error is <code>SchemaChangeRefused</code>, carrying the plan:</p>
+<p>Without a recreate opt-in <code>.sync()</code> refuses such a plan and writes nothing. The changes that are
+possible in place are not applied either. The error is <code>SchemaChangeRefused</code>, carrying the plan:</p>
 <pre><code class="language-rust no_run"><span class="boring">use bigquery::*;
 </span><span class="boring">use bigquery::errors::BigQueryError;
 </span><span class="boring">const SHOP: BigQueryDatasetId = BigQueryDatasetId::from_static("shop");
@@ -3672,9 +3672,9 @@ tracing_subscriber::registry()
 <p>Be aware the library spans are <code>DEBUG</code>, so your filter has to enable that level for <code>bigquery</code>.</p>
 <h2 id="common-rules-for-the-fields"><a class="header" href="#common-rules-for-the-fields">Common rules for the fields</a></h2>
 <ul>
-<li>A figure BigQuery did not report is left unrecorded, never recorded as <code>0</code>. The two estimates of
-a read session are the exception: BigQuery sends them as plain numbers, with no way to tell <code>0</code>
-from unset.</li>
+<li>A figure BigQuery did not report is left unrecorded. The library never records it as <code>0</code>. The
+two estimates of a read session are the exception: BigQuery sends them as plain numbers, with no
+way to tell <code>0</code> from unset.</li>
 <li>The library makes no call only for the stats. Every figure comes from a response the call
 receives anyway, or is counted locally.</li>
 <li>No span field carries the SQL text, a parameter value or a row filter. The query span has the
@@ -3943,7 +3943,7 @@ BigQuery makes them visible for each write mode:</p>
 <ul>
 <li>the default and committed streams: when acknowledged;</li>
 <li>a buffered stream: up to the last flushed offset;</li>
-<li>a pending stream: at its commit, and never without one.</li>
+<li>a pending stream: at its commit. Without a commit they never become visible.</li>
 </ul>
 <p>Rows are matched to the table’s columns by name, ignoring case, and the fields of a RECORD column
 the same way. Rows written before a column or a RECORD field was added, and flushed or committed
@@ -4179,8 +4179,8 @@ precision;</li>
 </ul>
 <p>The numbers are from 2026-10-05, on <code>master</code> after 0.5.0, commit <code>5f30c65</code>. They come from three
 runs: the full run of every scenario; the query run, a second run of the query scenarios with <code>bq</code>;
-and the rerun of the Arrow write. The numbers depend a lot on the network, so treat them as a
-comparison between the clients on one connection, not as absolute figures.</p>
+and the rerun of the Arrow write. The numbers depend a lot on the network, so treat them only as a
+comparison between the clients on one connection.</p>
 <h2 id="method"><a class="header" href="#method">Method</a></h2>
 <ul>
 <li><strong>Machine:</strong> Intel Core i7-10700K, 16 threads, 64 GB RAM, Linux 7.2, CPU governor
@@ -4380,7 +4380,7 @@ this run and 1% faster in the previous one, on 2026-10-04, so the difference is 
 between runs. Every client moved about 150 MB per scan on the network interface at the same
 14-16 MB/s.</p>
 <p>Python’s <code>to_dataframe()</code> is the closest Python has to typed rows. It builds a pandas frame with
-typed columns, not row objects.</p>
+typed columns and no row objects.</p>
 <h2 id="storage-write"><a class="header" href="#storage-write">Storage Write</a></h2>
 <p>1M rows of the scan table’s shape into the default stream, per run.</p>
 <p>From Rust structures, from the full run:</p>

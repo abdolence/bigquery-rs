@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-ca39a412.js";
+            window.path_to_searchindex_js = "searchindex-64acb7d9.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -348,7 +348,7 @@ BigQuery makes them visible for each write mode:</p>
 <ul>
 <li>the default and committed streams: when acknowledged;</li>
 <li>a buffered stream: up to the last flushed offset;</li>
-<li>a pending stream: at its commit, and never without one.</li>
+<li>a pending stream: at its commit. Without a commit they never become visible.</li>
 </ul>
 <p>Rows are matched to the table’s columns by name, ignoring case, and the fields of a RECORD column
 the same way. Rows written before a column or a RECORD field was added, and flushed or committed

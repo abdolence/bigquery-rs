@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-ca39a412.js";
+            window.path_to_searchindex_js = "searchindex-64acb7d9.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -220,8 +220,8 @@ sees the latest data and pays for that merge;</li>
 minutes with background jobs, and a query reads the applied table, which can be up to 10 minutes
 old. If the background jobs fall behind the interval, queries merge at query time again.</li>
 </ul>
-<p>Either way a reader sees the merged result, never the raw changes. The pseudo-columns cannot be
-queried.</p>
+<p>Either way a reader sees the merged result. The raw changes are never visible, and the
+pseudo-columns cannot be queried.</p>
 <h2 id="creating-the-table"><a class="header" href="#creating-the-table">Creating the table</a></h2>
 <p>Declare the primary key with <code>schema()</code>, and set <code>max_staleness</code> with a DDL statement:</p>
 <pre><code class="language-rust no_run"><span class="boring">use bigquery::*;

@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-ca39a412.js";
+            window.path_to_searchindex_js = "searchindex-64acb7d9.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -292,7 +292,7 @@ producer that has paused still go out;</li>
 <li><strong>rows:</strong> it holds <code>max_batch_rows</code> rows, if you set it, no limit by default;</li>
 <li><code>flush()</code> or <code>finish()</code> is called.</li>
 </ul>
-<p><code>max_request_bytes</code> can be lowered, never raised. BigQuery’s limit is 20 MiB per request, and a
+<p><code>max_request_bytes</code> can only be lowered. BigQuery’s limit is 20 MiB per request, and a
 request over it is not rejected on its own: it ends the whole connection. So the library counts
 every request’s exact size before sending it. A single row too large for a request alone fails
 with <code>SerializeError</code> of kind <code>RowTooLarge</code> and is never sent.</p>
