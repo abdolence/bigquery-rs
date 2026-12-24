@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-8f20f150.js";
+            window.path_to_searchindex_js = "searchindex-ca39a412.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -181,15 +181,15 @@
                         <h1 id="change-data-capture"><a class="header" href="#change-data-capture">Change data capture</a></h1>
 <p>BigQuery tables are made for appending rows. Change data capture (CDC) is BigQuery’s way to keep
 a table in sync with a changing source instead: each row you write is a change to the row with
-the same primary key, an upsert or a delete, and BigQuery applies the changes for you. There is no
-<code>MERGE</code> or <code>UPDATE</code> statement to run and no staging table to clean up.</p>
+the same primary key, an upsert or a delete. BigQuery applies the changes for you, without a
+<code>MERGE</code> or <code>UPDATE</code> statement or a staging table.</p>
 <p>The typical use is mirroring an OLTP database into BigQuery as a stream. You read the changes of
 a PostgreSQL or MySQL table from its log, and write each one as it comes. The BigQuery table then
 looks like the source table, with a delay you choose.</p>
-<p>This chapter is about the CDC API itself. To update or delete a few rows by primary key,
-<code>db.fluent().update()</code> and <code>db.fluent().delete()</code> are simpler, see
-<a href="./update-and-delete.html">updating and deleting</a>. When to use CDC and when to run <code>UPDATE</code> and
-<code>DELETE</code> statements instead, see <a href="./update-and-delete.html#cdc-or-dml-queries">CDC or DML queries</a>.</p>
+<p>To update or delete a few rows by primary key, <code>db.fluent().update()</code> and <code>db.fluent().delete()</code>
+are simpler than using the CDC API directly, see <a href="./update-and-delete.html">updating and deleting</a>.
+When to use CDC and when to run <code>UPDATE</code> and <code>DELETE</code> statements instead, see
+<a href="./update-and-delete.html#cdc-or-dml-queries">CDC or DML queries</a>.</p>
 <h2 id="how-it-works"><a class="header" href="#how-it-works">How it works</a></h2>
 <p>A CDC table needs a primary key. BigQuery’s keys are <code>NOT ENFORCED</code>: BigQuery never checks them,
 so it is up to you that the key is unique in the source. A key can have up to 16 columns.</p>

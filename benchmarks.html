@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-8f20f150.js";
+            window.path_to_searchindex_js = "searchindex-ca39a412.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -185,10 +185,10 @@
 <li>Python <code>google-cloud-bigquery</code> with <code>google-cloud-bigquery-storage</code> and <code>pyarrow</code>;</li>
 <li>the <code>bq</code> CLI, for query latency only.</li>
 </ul>
-<p>The numbers are from 2026-10-05, on <code>master</code> after 0.5.0, commit <code>5f30c65</code>: the full run of
-every scenario, a second run of the query scenarios with <code>bq</code>, the query run, and a rerun of the
-Arrow write. They depend a lot on the network, so treat them as a comparison between the clients
-on one connection, not as absolute figures.</p>
+<p>The numbers are from 2026-10-05, on <code>master</code> after 0.5.0, commit <code>5f30c65</code>. They come from three
+runs: the full run of every scenario; the query run, a second run of the query scenarios with <code>bq</code>;
+and the rerun of the Arrow write. The numbers depend a lot on the network, so treat them as a
+comparison between the clients on one connection, not as absolute figures.</p>
 <h2 id="method"><a class="header" href="#method">Method</a></h2>
 <ul>
 <li><strong>Machine:</strong> Intel Core i7-10700K, 16 threads, 64 GB RAM, Linux 7.2, CPU governor
@@ -248,7 +248,7 @@ The Arrow write of the library takes the same 25,000-row batches.</li>
 <p>Rust code was built in release mode with rustc 1.98.1.</p>
 <h2 id="what-each-client-does"><a class="header" href="#what-each-client-does">What each client does</a></h2>
 <p>The paths below were checked in each client’s source for the versions above, and the harness
-records which one each run actually took:</p>
+records which one each run took:</p>
 <ul>
 <li><strong>This library:</strong> everything over gRPC. A query goes through the v2 <code>Query</code> call with an
 Arrow result and <code>JOB_CREATION_OPTIONAL</code> by default (<code>.job_creation_required()</code> turns it off);
@@ -383,12 +383,12 @@ the median.</p>
 </div>
 <p>The official crate has no typed Storage Read, so its typed path is a query, and a <code>SELECT *</code>
 query bills the table: 215 MB per run. Its <code>FromRow</code> took about 1.09 s of the 95 s.</p>
-<p>Raw Arrow scans are about the same speed in all three clients, and the library has no advantage
-there. The official crate was 7% slower in this run and 1% faster in the previous one, on
-2026-10-04, so the difference is within the variation between runs. Every client moved about
-150 MB per scan on the network interface at the same 14-16 MB/s.</p>
-<p>Python’s <code>to_dataframe()</code> builds a pandas frame with typed columns, not row objects, so it is the
-closest Python has to typed rows rather than the same thing.</p>
+<p>Raw Arrow scans are about the same speed in all three clients. The official crate was 7% slower in
+this run and 1% faster in the previous one, on 2026-10-04, so the difference is within the variation
+between runs. Every client moved about 150 MB per scan on the network interface at the same
+14-16 MB/s.</p>
+<p>Python’s <code>to_dataframe()</code> is the closest Python has to typed rows. It builds a pandas frame with
+typed columns, not row objects.</p>
 <h2 id="storage-write"><a class="header" href="#storage-write">Storage Write</a></h2>
 <p>1M rows of the scan table’s shape into the default stream, per run.</p>
 <p>From Rust structures, from the full run:</p>
@@ -426,7 +426,7 @@ are the IPC encoding and the appends. Both sent the same bytes, 40 requests each
 noise. Two later sessions on 0.6.0 gave 37.907 s against 35.840 s (10 runs each) and 37.446 s
 against 39.607 s (6 runs each), so the order flips. Over all 26 and 25 runs the medians are
 37.58 s and 36.36 s, and a rank test does not tell the two clients apart (z = 1.07).</p>
-<p>Both writes are limited by the same thing: how fast BigQuery takes in one <code>AppendRows</code> stream.
+<p>Both writes are limited by how fast BigQuery takes in one <code>AppendRows</code> stream.
 From here it is about 6 MB/s, one 5.5 MB request acknowledged every 0.9 s or so, with the same
 cadence in both clients. The HTTP/2 window is 1 MiB and TCP had only about 64 KB in flight, so
 neither the client nor the upload of the connection is the limit. Two inserts in parallel, each

@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-8f20f150.js";
+            window.path_to_searchindex_js = "searchindex-ca39a412.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -288,7 +288,7 @@ is sent when one of these comes first:</p>
 <ul>
 <li><strong>size:</strong> the next row would take it over <code>max_request_bytes</code>, 19,000,000 bytes by default;</li>
 <li><strong>time:</strong> <code>max_batch_delay</code> has passed since its first row, 100 ms by default, so the rows of a
-producer that went quiet still go out;</li>
+producer that has paused still go out;</li>
 <li><strong>rows:</strong> it holds <code>max_batch_rows</code> rows, if you set it, no limit by default;</li>
 <li><code>flush()</code> or <code>finish()</code> is called.</li>
 </ul>
@@ -438,9 +438,9 @@ be stored twice.</li>
 <h2 id="schema-changes"><a class="header" href="#schema-changes">Schema changes</a></h2>
 <p>The writer follows the table’s schema while it runs. A column added to the table is picked up for
 the next batches, from BigQuery’s own notice or when a row has a field the writer did not know.</p>
-<p>Be aware not to drop a column while a writer still sends it. BigQuery keeps accepting the values
-for about 9 seconds and drops them silently, before it starts rejecting the rows. Stop every
-writer from sending the column first, then drop it.</p>
+<p>Be aware not to drop a column while a writer still sends it. For about 9 seconds BigQuery keeps
+accepting the values and reports no error, but they are lost. Then it starts rejecting the rows.
+Stop every writer from sending the column first, then drop it.</p>
 <p>A field a row leaves out is stored as NULL by default. <code>missing_value</code> with
 <code>BigQueryMissingValue::DefaultValue</code> asks BigQuery to use the column’s default value expression
 instead. The library sends it as BigQuery’s <code>default_missing_value_interpretation</code> and has no live

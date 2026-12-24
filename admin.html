@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-8f20f150.js";
+            window.path_to_searchindex_js = "searchindex-ca39a412.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -215,7 +215,7 @@ let orders = dataset.table(table);
 </span>
 assert!(BigQueryDatasetId::new("shop.eu").is_err());
 <span class="boring">Ok::&lt;(), bigquery::errors::BigQueryError&gt;(())</span></code></pre>
-<p>The check is deliberately narrow. An ID is rejected when it is empty, longer than 1,024 bytes, or
+<p>The check is narrow. An ID is rejected when it is empty, longer than 1,024 bytes, or
 holds a control character or any of <code>`</code>, <code>'</code>, <code>"</code>, <code>\</code>, <code>.</code>, <code>/</code>, <code>$</code> and <code>@</code>, since those
 would change a resource path, a dotted reference or SQL text built from the ID. BigQuery’s full
 naming rules are left to BigQuery, so an ID that passes here can still be refused by the call that

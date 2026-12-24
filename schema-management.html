@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-8f20f150.js";
+            window.path_to_searchindex_js = "searchindex-ca39a412.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -256,12 +256,19 @@ BigQuery allows it.</p>
 generated DDL as one parenthesized expression, so it must never carry text from your users. A
 string default is written as its own quoted literal, <code>default_value("'none'")</code>. Descriptions,
 labels and option values are always sent as values or escaped literals.</p>
-<p>The library checks only what it needs itself to build the requests: a column without a type, an
-empty column name or one with <code>.</code> or a control character, two columns that differ only in case,
-<code>renamed_from</code> on a nested field, a partitioning column that is not declared, <code>cluster_by</code> or
-<code>primary_key</code> with no columns, <code>partition_expiration</code> without partitioning and <code>snapshot_first()</code>
-without a recreate opt-in. These fail <code>.plan()</code> and <code>.sync()</code> with <code>InvalidParametersError</code>
-before any request. Lengths, naming rules and label rules are left to BigQuery.</p>
+<p>The library checks only what it needs itself to build the requests. Before any request, <code>.plan()</code>
+and <code>.sync()</code> fail with <code>InvalidParametersError</code> for:</p>
+<ul>
+<li>a column without a type;</li>
+<li>an empty column name, or one with <code>.</code> or a control character;</li>
+<li>two columns that differ only in case;</li>
+<li><code>renamed_from</code> on a nested field;</li>
+<li>a partitioning column that is not declared;</li>
+<li><code>cluster_by</code> or <code>primary_key</code> with no columns;</li>
+<li><code>partition_expiration</code> without partitioning;</li>
+<li><code>snapshot_first()</code> without a recreate opt-in.</li>
+</ul>
+<p>Lengths, naming rules and label rules are left to BigQuery.</p>
 <h2 id="inferring-the-columns-from-a-structure"><a class="header" href="#inferring-the-columns-from-a-structure">Inferring the columns from a structure</a></h2>
 <p>The library can also infer the columns from the structure you read and write the table with, so
 the declaration does not repeat every field. <code>from_type::&lt;T&gt;()</code> goes through the structure’s
@@ -400,12 +407,10 @@ them.</li>
 <code>applied</code>, <code>withheld</code>, <code>recreated</code>, <code>snapshot</code> and <code>dropped_data</code>, the last one listing every
 column or row a sync deleted.</p>
 <h2 id="one-statement-owns-one-table"><a class="header" href="#one-statement-owns-one-table">One statement owns one table</a></h2>
-<p>A chain names exactly one table, and that table is the unit of ownership: <code>.prune_undeclared()</code>
-never reaches anything outside it. Several tables need several statements, for example one per
-table in a startup function.</p>
+<p>A chain names exactly one table, and <code>.prune_undeclared()</code> never reaches anything outside that
+table. Several tables need several statements, for example one per table in a startup function.</p>
 <h2 id="what-a-declaration-leaves-out"><a class="header" href="#what-a-declaration-leaves-out">What a declaration leaves out</a></h2>
-<p>What the chain declares is what <code>.sync()</code> makes the table hold. What it leaves undeclared is kept
-as the table has it:</p>
+<p><code>.sync()</code> makes the table hold what the chain declares, and keeps the rest as the table has it:</p>
 <ul>
 <li>an undeclared column, label, clustering, primary key or partitioning is kept and listed under
 <code>withheld</code> with <code>PruneUndeclared</code>;</li>
@@ -498,8 +503,8 @@ quick burst, then it starts rejecting them. So a sync sends its first five write
 spaces the rest about 2 seconds apart, and the rate-limit errors are retried.</p>
 <h2 id="rolling-out-a-change"><a class="header" href="#rolling-out-a-change">Rolling out a change</a></h2>
 <p>BigQuery applies a schema change at once, but running writers and readers see it later. During a
-rolling update old and new replicas run side by side, so a sync that removes a column before the
-old replicas stop is the same as removing it under them.</p>
+rolling update old and new replicas run side by side, so a sync must not remove a column until the
+old replicas, which still use it, have stopped.</p>
 <p>So run <code>.sync()</code> once per release, in two steps:</p>
 <ul>
 <li><strong>before the deploy</strong>, the sync without <code>.prune_undeclared()</code>: it adds columns, relaxes REQUIRED,
@@ -543,8 +548,10 @@ streaming writer encodes the next batches against it. Nothing is lost on the way
 sync: for 2.1 s in one test and still after 5 minutes in another. A fresh connection accepted
 NULL after 0.4 s and 11.5 s. The library’s streaming writer reconnects by itself once it sees
 the relaxed column, so you only need to reconnect other writers before they send NULL.</li>
-<li><strong>Dropped columns.</strong> For about 9 seconds after a drop, an open writer’s values for the column are
-accepted and lost silently. Then the connection fails with <code>Input schema has more fields than BigQuery schema</code>. That is why a drop waits for the second step.</li>
+<li><strong>Dropped columns.</strong> For about 9 seconds after a drop, BigQuery accepts an open writer’s values
+for the column and returns no error, but the values are lost. Then the connection fails with
+<code>Input schema has more fields than BigQuery schema</code>. That is why a drop waits for the second
+step.</li>
 <li><strong>Readers.</strong> A read with selected fields that names a new or renamed column fails with <code>The following selected fields do not exist in the table schema</code> for about 30 seconds after the sync.
 A read without selected fields sees the change at once.</li>
 </ul>
@@ -570,11 +577,12 @@ A read without selected fields sees the change at once.</li>
 <p>When the table has <code>customer</code> and no <code>customer_name</code>, <code>.sync()</code> renames it with <code>RENAME COLUMN</code> and
 the values are kept. Once the table has <code>customer_name</code>, the declaration is a no-op, so it can stay
 in the code for a while.</p>
-<p>For writers a rename is a drop of the old name: a writer still sending <code>customer</code> loses that value
-silently for a few seconds and then fails. <code>renamed_from(..)</code> is not held back by
-<code>.prune_undeclared()</code>, so the rename runs in whichever sync carries it. Be aware not to add
-<code>renamed_from(..)</code> to the declaration the first step runs: add it only to the one used after the
-rollout, once the writers have moved to the new name. Only top-level columns can be renamed.</p>
+<p>For writers a rename is a drop of the old name: for a few seconds a writer still sending
+<code>customer</code> gets no error although that value is lost, and then the writer fails.
+<code>renamed_from(..)</code> is not held back by <code>.prune_undeclared()</code>, so the rename runs in whichever sync
+carries it. Be aware not to add <code>renamed_from(..)</code> to the declaration the first step runs: add it
+only to the one used after the rollout, once the writers have moved to the new name. Only top-level
+columns can be renamed.</p>
 <p>Full example available <a href="https://github.com/abdolence/bigquery-rs/blob/master/examples/schema-sync.rs">here</a>.</p>
 <h2 id="widening-a-column"><a class="header" href="#widening-a-column">Widening a column</a></h2>
 <p>A declared type that is wider than the column’s is withheld with <code>AllowWidening</code> until
@@ -653,8 +661,7 @@ ways, and the library picks one by what changes:</p>
 <p>The plan lists the row access policies that will be lost, and <code>BigQueryRecreate</code> names the method.
 The snapshot is named <code>&lt;table&gt;_snapshot_&lt;unix seconds&gt;</code> in the same dataset, and the library never
 deletes it.</p>
-<p>These are the limits of a recreate, as measured against BigQuery, and the library does not hide
-any of them:</p>
+<p>These are the limits of a recreate, as measured against BigQuery:</p>
 <ul>
 <li><strong><code>num_rows</code> lags Storage Write.</strong> Rows written through committed or pending streams show in
 <code>num_rows</code> after 60 to 70 seconds, and rows on the default stream can take more than 5 minutes.

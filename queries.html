@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-8f20f150.js";
+            window.path_to_searchindex_js = "searchindex-ca39a412.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -273,12 +273,10 @@ while let Some(batch) = batches.try_next().await? {
 <p><code>RecordBatch</code> is <code>arrow_array::RecordBatch</code>, re-exported as <code>bigquery::arrow_array</code>.</p>
 <h2 id="parameters"><a class="header" href="#parameters">Parameters</a></h2>
 <p>Values go into the query only as query parameters, which BigQuery binds on its side. The library
-never writes a value into the SQL text, so a value with quotes, backticks, comments or <code>@x</code> in it
-is just a value. A corpus of such values is tested on all the parameter forms below, as STRING,
-ARRAY, STRUCT and JSON, against a fake server. Against BigQuery itself a few injection payloads
-are tested as STRING parameters.</p>
-<p>Be aware this protects only the values: SQL you build with <code>format!</code> from untrusted input is still
-your SQL.</p>
+never writes a value into the SQL text, so quotes, backticks, comments or <code>@x</code> in a value cannot
+change the statement.</p>
+<p>Be aware this protects only the values: SQL you build with <code>format!</code> from untrusted input is not
+protected.</p>
 <h3 id="named-parameters"><a class="header" href="#named-parameters">Named parameters</a></h3>
 <p><code>.param(name, value)</code> adds <code>@name</code>, with the type inferred from the value’s serde form:</p>
 <ul>
@@ -378,7 +376,7 @@ let outcome = db
 <p>Parameter names must be GoogleSQL identifiers: ASCII letters, digits and <code>_</code>, not starting with a
 digit.</p>
 <h3 id="sql-files"><a class="header" href="#sql-files">SQL files</a></h3>
-<p>A longer statement can live in its own <code>.sql</code> file. <code>sql_file!(path, names...)</code> embeds the file
+<p>A longer statement can go in its own <code>.sql</code> file. <code>sql_file!(path, names...)</code> embeds the file
 into the binary at compile time and lists the names of its named parameters. The path is relative
 to the Rust file that calls the macro, the same as <code>include_str!</code>, and Cargo rebuilds the crate
 when the file changes.</p>
@@ -510,7 +508,7 @@ with its labels;</li>
 since it is not a job ID.</li>
 </ul>
 <p>BigQuery still creates a job for a query that runs long, a result too large for the response, and
-DML and DDL statements (every one of them got a job in the library’s live tests).</p>
+DML and DDL statements.</p>
 <p><code>.job_creation_required()</code> makes every query create a job. Use it when the query needs a job
 resource: for job history read through the job calls, for a job ID it is sure to get, or to cancel
 it by its job.</p>
@@ -645,8 +643,8 @@ job’s statistics, which the query reads to find its destination table.</p>
 <p><code>stream_query_with_stats()</code> returns the stats together with the stream, before any row. The query
 waits for its job to finish before the first row streams, so every job figure is already known
 then. What reading the rows cost is on the read’s span, see <a href="./observability.html">Observability</a>.</p>
-<p>Even a query that reads no table uses slots. On 1,000 generated rows BigQuery reported 0 bytes
-processed and billed, and 25 slot ms answered inline, 152 slot ms read through Storage Read.</p>
+<p>A query that reads no table still uses slots: <code>total_slot_ms</code> is above zero when
+<code>total_bytes_processed</code> and <code>total_bytes_billed</code> are <code>0</code>.</p>
 <p>Full example available <a href="https://github.com/abdolence/bigquery-rs/blob/master/examples/job-stats-tracing.rs">here</a>.</p>
 <h2 id="cancellation"><a class="header" href="#cancellation">Cancellation</a></h2>
 <p>Dropping a query’s stream or future does not cancel its job, BigQuery runs it to the end. To limit
@@ -712,7 +710,7 @@ Storage Read. <code>.read_options(..)</code> sets how that read opens its sessio
 </span><span class="boring">Ok(())
 </span><span class="boring">}</span></code></pre>
 <p>By default the read asks for as many streams as the machine has parallelism, with LZ4 compression,
-and BigQuery decides how many it actually gives.</p>
+and BigQuery decides how many it gives.</p>
 <h2 id="destination-tables"><a class="header" href="#destination-tables">Destination tables</a></h2>
 <p>BigQuery writes every query result into a temporary table, and you can name a table of your own
 instead. The table is a setting of the job, so the query stays a plain <code>SELECT</code>:</p>
@@ -754,11 +752,11 @@ struct CityTotal {
 </span><span class="boring">Ok(())
 </span><span class="boring">}</span></code></pre>
 <p>Every terminal works with a destination. The rows are read back from the table through the
-Storage Read API, so after an append they are the whole table’s, the rows it held before
-included. <code>execute()</code> writes the table and reads nothing back.</p>
-<p>Be aware a table keeps no row order, so the rows come back in no particular order, even with
-<code>ORDER BY</code> in the query and even for a small result, which never comes inline here. Sort them on
-your side if the order matters.</p>
+Storage Read API, so after an append you get every row of the table, including the ones it held
+before. <code>execute()</code> writes the table and reads nothing back.</p>
+<p>Be aware a table keeps no row order. The rows come back in no particular order even with
+<code>ORDER BY</code> in the query, and even for a small result, since it never comes inline here. Sort them
+on your side if the order matters.</p>
 <p>A write into a table that already holds rows, with <code>.destination_table(..)</code>, fails with a
 <code>DataConflictError</code>, BigQuery’s <code>AlreadyExists</code> for that table.</p>
 <p>The query always runs as a job, inserted with <code>InsertJob</code>, since the <code>Query</code> call has no

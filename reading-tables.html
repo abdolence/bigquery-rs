@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-8f20f150.js";
+            window.path_to_searchindex_js = "searchindex-ca39a412.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -384,7 +384,7 @@ across an <code>.await</code>.</p>
 <h2 id="parallel-streams-and-resume"><a class="header" href="#parallel-streams-and-resume">Parallel streams and resume</a></h2>
 <p>One read opens one read session, and BigQuery splits the table into several read streams. Each
 stream runs on its own task: <code>ReadRows</code>, the Arrow decode and, for typed reads, the row decode.
-The streams meet in one bounded channel, so a slow consumer slows the read down instead of
+The streams feed one bounded channel, so a slow consumer slows the read down instead of
 buffering the table in memory, and rows from different streams arrive in no particular order.</p>
 <p><code>BigQueryReadOptions</code> sets how the session opens:</p>
 <ul>

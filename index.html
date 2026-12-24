@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-8f20f150.js";
+            window.path_to_searchindex_js = "searchindex-ca39a412.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -219,8 +219,7 @@ that automatically detects GCE environment or application default accounts for l
 <h2 id="why-this-crate"><a class="header" href="#why-this-crate">Why this crate</a></h2>
 <p>Google has its own Rust crate for BigQuery,
 <a href="https://crates.io/crates/google-cloud-bigquery">google-cloud-bigquery</a> (0.18.0 at the time of
-writing, October 2026). Both crates work with the same APIs in different ways, so below is what
-each of them provides that the other does not.</p>
+writing, October 2026). Both crates work with the same APIs in different ways.</p>
 <h3 id="what-this-crate-provides"><a class="header" href="#what-this-crate-provides">What this crate provides</a></h3>
 <ul>
 <li><strong>High-level typed API.</strong> Fluent builders for table reads, queries, writes, updates and
@@ -256,9 +255,10 @@ the SQL text. The typed filter and the generated DDL write values as escaped lit
 as quoted identifiers, tested against a corpus of hostile values and on BigQuery itself. The
 calls that lose data say so in their names: <code>dangerously_delete_with_contents()</code>,
 <code>dangerously_recreate_with_data_loss()</code>. No unsafe code.</li>
-<li><strong>Testing.</strong> A fake BigQuery for your tests, in <code>bigquery::testing</code>. The code under test runs
-its real client against a loopback gRPC server, which answers queries, serves table rows and
-fails calls as the test scripts it with your own structures. No credentials or network.</li>
+<li><strong>Testing.</strong> A fake BigQuery for your tests, in <code>bigquery::testing</code>. The code under test keeps
+its real client, connected to a gRPC server on the loopback interface. The test scripts the
+answers with your own structures: query results, table rows and failed calls. It needs neither
+credentials nor network access.</li>
 </ul>
 <h3 id="what-the-official-crate-provides-and-this-one-does-not"><a class="header" href="#what-the-official-crate-provides-and-this-one-does-not">What the official crate provides and this one does not</a></h3>
 <p>Checked against <code>google-cloud-bigquery</code> 0.18.0 and <code>google-cloud-bigquery-v2</code> 1.0.0:</p>

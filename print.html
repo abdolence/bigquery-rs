@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-8f20f150.js";
+            window.path_to_searchindex_js = "searchindex-ca39a412.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -220,8 +220,7 @@ that automatically detects GCE environment or application default accounts for l
 <h2 id="why-this-crate"><a class="header" href="#why-this-crate">Why this crate</a></h2>
 <p>Google has its own Rust crate for BigQuery,
 <a href="https://crates.io/crates/google-cloud-bigquery">google-cloud-bigquery</a> (0.18.0 at the time of
-writing, October 2026). Both crates work with the same APIs in different ways, so below is what
-each of them provides that the other does not.</p>
+writing, October 2026). Both crates work with the same APIs in different ways.</p>
 <h3 id="what-this-crate-provides"><a class="header" href="#what-this-crate-provides">What this crate provides</a></h3>
 <ul>
 <li><strong>High-level typed API.</strong> Fluent builders for table reads, queries, writes, updates and
@@ -257,9 +256,10 @@ the SQL text. The typed filter and the generated DDL write values as escaped lit
 as quoted identifiers, tested against a corpus of hostile values and on BigQuery itself. The
 calls that lose data say so in their names: <code>dangerously_delete_with_contents()</code>,
 <code>dangerously_recreate_with_data_loss()</code>. No unsafe code.</li>
-<li><strong>Testing.</strong> A fake BigQuery for your tests, in <code>bigquery::testing</code>. The code under test runs
-its real client against a loopback gRPC server, which answers queries, serves table rows and
-fails calls as the test scripts it with your own structures. No credentials or network.</li>
+<li><strong>Testing.</strong> A fake BigQuery for your tests, in <code>bigquery::testing</code>. The code under test keeps
+its real client, connected to a gRPC server on the loopback interface. The test scripts the
+answers with your own structures: query results, table rows and failed calls. It needs neither
+credentials nor network access.</li>
 </ul>
 <h3 id="what-the-official-crate-provides-and-this-one-does-not"><a class="header" href="#what-the-official-crate-provides-and-this-one-does-not">What the official crate provides and this one does not</a></h3>
 <p>Checked against <code>google-cloud-bigquery</code> 0.18.0 and <code>google-cloud-bigquery-v2</code> 1.0.0:</p>
@@ -460,7 +460,7 @@ notice.</p>
 <h2 id="locations"><a class="header" href="#locations">Locations</a></h2>
 <p>Leave the location unset unless you need it. BigQuery finds the location of a dataset from the
 dataset itself and the location of a query from the tables it reads. A wrong location fails with
-<code>DataNotFoundError</code>, so setting one only adds a way to fail.</p>
+<code>DataNotFoundError</code>.</p>
 <p>You need it when BigQuery cannot find it by itself, for example for a query that reads no table
 and should run in a particular region. You can set it for every query and job of a client, or for
 one query:</p>
@@ -745,7 +745,7 @@ across an <code>.await</code>.</p>
 <h2 id="parallel-streams-and-resume"><a class="header" href="#parallel-streams-and-resume">Parallel streams and resume</a></h2>
 <p>One read opens one read session, and BigQuery splits the table into several read streams. Each
 stream runs on its own task: <code>ReadRows</code>, the Arrow decode and, for typed reads, the row decode.
-The streams meet in one bounded channel, so a slow consumer slows the read down instead of
+The streams feed one bounded channel, so a slow consumer slows the read down instead of
 buffering the table in memory, and rows from different streams arrive in no particular order.</p>
 <p><code>BigQueryReadOptions</code> sets how the session opens:</p>
 <ul>
@@ -880,12 +880,10 @@ while let Some(batch) = batches.try_next().await? {
 <p><code>RecordBatch</code> is <code>arrow_array::RecordBatch</code>, re-exported as <code>bigquery::arrow_array</code>.</p>
 <h2 id="parameters"><a class="header" href="#parameters">Parameters</a></h2>
 <p>Values go into the query only as query parameters, which BigQuery binds on its side. The library
-never writes a value into the SQL text, so a value with quotes, backticks, comments or <code>@x</code> in it
-is just a value. A corpus of such values is tested on all the parameter forms below, as STRING,
-ARRAY, STRUCT and JSON, against a fake server. Against BigQuery itself a few injection payloads
-are tested as STRING parameters.</p>
-<p>Be aware this protects only the values: SQL you build with <code>format!</code> from untrusted input is still
-your SQL.</p>
+never writes a value into the SQL text, so quotes, backticks, comments or <code>@x</code> in a value cannot
+change the statement.</p>
+<p>Be aware this protects only the values: SQL you build with <code>format!</code> from untrusted input is not
+protected.</p>
 <h3 id="named-parameters"><a class="header" href="#named-parameters">Named parameters</a></h3>
 <p><code>.param(name, value)</code> adds <code>@name</code>, with the type inferred from the value’s serde form:</p>
 <ul>
@@ -985,7 +983,7 @@ let outcome = db
 <p>Parameter names must be GoogleSQL identifiers: ASCII letters, digits and <code>_</code>, not starting with a
 digit.</p>
 <h3 id="sql-files"><a class="header" href="#sql-files">SQL files</a></h3>
-<p>A longer statement can live in its own <code>.sql</code> file. <code>sql_file!(path, names...)</code> embeds the file
+<p>A longer statement can go in its own <code>.sql</code> file. <code>sql_file!(path, names...)</code> embeds the file
 into the binary at compile time and lists the names of its named parameters. The path is relative
 to the Rust file that calls the macro, the same as <code>include_str!</code>, and Cargo rebuilds the crate
 when the file changes.</p>
@@ -1117,7 +1115,7 @@ with its labels;</li>
 since it is not a job ID.</li>
 </ul>
 <p>BigQuery still creates a job for a query that runs long, a result too large for the response, and
-DML and DDL statements (every one of them got a job in the library’s live tests).</p>
+DML and DDL statements.</p>
 <p><code>.job_creation_required()</code> makes every query create a job. Use it when the query needs a job
 resource: for job history read through the job calls, for a job ID it is sure to get, or to cancel
 it by its job.</p>
@@ -1252,8 +1250,8 @@ job’s statistics, which the query reads to find its destination table.</p>
 <p><code>stream_query_with_stats()</code> returns the stats together with the stream, before any row. The query
 waits for its job to finish before the first row streams, so every job figure is already known
 then. What reading the rows cost is on the read’s span, see <a href="#observability">Observability</a>.</p>
-<p>Even a query that reads no table uses slots. On 1,000 generated rows BigQuery reported 0 bytes
-processed and billed, and 25 slot ms answered inline, 152 slot ms read through Storage Read.</p>
+<p>A query that reads no table still uses slots: <code>total_slot_ms</code> is above zero when
+<code>total_bytes_processed</code> and <code>total_bytes_billed</code> are <code>0</code>.</p>
 <p>Full example available <a href="https://github.com/abdolence/bigquery-rs/blob/master/examples/job-stats-tracing.rs">here</a>.</p>
 <h2 id="cancellation"><a class="header" href="#cancellation">Cancellation</a></h2>
 <p>Dropping a query’s stream or future does not cancel its job, BigQuery runs it to the end. To limit
@@ -1319,7 +1317,7 @@ Storage Read. <code>.read_options(..)</code> sets how that read opens its sessio
 </span><span class="boring">Ok(())
 </span><span class="boring">}</span></code></pre>
 <p>By default the read asks for as many streams as the machine has parallelism, with LZ4 compression,
-and BigQuery decides how many it actually gives.</p>
+and BigQuery decides how many it gives.</p>
 <h2 id="destination-tables"><a class="header" href="#destination-tables">Destination tables</a></h2>
 <p>BigQuery writes every query result into a temporary table, and you can name a table of your own
 instead. The table is a setting of the job, so the query stays a plain <code>SELECT</code>:</p>
@@ -1361,11 +1359,11 @@ struct CityTotal {
 </span><span class="boring">Ok(())
 </span><span class="boring">}</span></code></pre>
 <p>Every terminal works with a destination. The rows are read back from the table through the
-Storage Read API, so after an append they are the whole table’s, the rows it held before
-included. <code>execute()</code> writes the table and reads nothing back.</p>
-<p>Be aware a table keeps no row order, so the rows come back in no particular order, even with
-<code>ORDER BY</code> in the query and even for a small result, which never comes inline here. Sort them on
-your side if the order matters.</p>
+Storage Read API, so after an append you get every row of the table, including the ones it held
+before. <code>execute()</code> writes the table and reads nothing back.</p>
+<p>Be aware a table keeps no row order. The rows come back in no particular order even with
+<code>ORDER BY</code> in the query, and even for a small result, since it never comes inline here. Sort them
+on your side if the order matters.</p>
 <p>A write into a table that already holds rows, with <code>.destination_table(..)</code>, fails with a
 <code>DataConflictError</code>, BigQuery’s <code>AlreadyExists</code> for that table.</p>
 <p>The query always runs as a job, inserted with <code>InsertJob</code>, since the <code>Query</code> call has no
@@ -1474,7 +1472,7 @@ call, while a table read opens a session first;</li>
 <li><strong>Arrow for your own processing</strong>: either, both have <code>record_batches()</code>.</li>
 </ul>
 <h2 id="many-rows-from-a-complex-query"><a class="header" href="#many-rows-from-a-complex-query">Many rows from a complex query</a></h2>
-<p>A query with joins or aggregates that returns a lot of rows needs no table of your own and no
+<p>A query with joins or aggregates can return a lot of rows without a table of your own or a
 second step. BigQuery writes every query result to a temporary table, and the library reads a
 large one from there through the Storage Read API, in parallel streams, see
 <a href="#where-the-rows-come-from">Where the rows come from</a>. Stream the rows instead of
@@ -1662,7 +1660,7 @@ is sent when one of these comes first:</p>
 <ul>
 <li><strong>size:</strong> the next row would take it over <code>max_request_bytes</code>, 19,000,000 bytes by default;</li>
 <li><strong>time:</strong> <code>max_batch_delay</code> has passed since its first row, 100 ms by default, so the rows of a
-producer that went quiet still go out;</li>
+producer that has paused still go out;</li>
 <li><strong>rows:</strong> it holds <code>max_batch_rows</code> rows, if you set it, no limit by default;</li>
 <li><code>flush()</code> or <code>finish()</code> is called.</li>
 </ul>
@@ -1812,9 +1810,9 @@ be stored twice.</li>
 <h2 id="schema-changes"><a class="header" href="#schema-changes">Schema changes</a></h2>
 <p>The writer follows the table’s schema while it runs. A column added to the table is picked up for
 the next batches, from BigQuery’s own notice or when a row has a field the writer did not know.</p>
-<p>Be aware not to drop a column while a writer still sends it. BigQuery keeps accepting the values
-for about 9 seconds and drops them silently, before it starts rejecting the rows. Stop every
-writer from sending the column first, then drop it.</p>
+<p>Be aware not to drop a column while a writer still sends it. For about 9 seconds BigQuery keeps
+accepting the values and reports no error, but they are lost. Then it starts rejecting the rows.
+Stop every writer from sending the column first, then drop it.</p>
 <p>A field a row leaves out is stored as NULL by default. <code>missing_value</code> with
 <code>BigQueryMissingValue::DefaultValue</code> asks BigQuery to use the column’s default value expression
 instead. The library sends it as BigQuery’s <code>default_missing_value_interpretation</code> and has no live
@@ -1978,7 +1976,7 @@ one for the whole table.</p>
 <p>Use <code>update()</code> and <code>delete()</code> when:</p>
 <ul>
 <li>you change rows by primary key, and have the whole row for an update;</li>
-<li>changes come often, one by one or as a steady stream, like mirroring an OLTP database. A CDC
+<li>changes come often, one by one or continuously, like mirroring an OLTP database. A CDC
 change is a Storage Write API write, so it does not wait in the DML queue below;</li>
 <li>a change can arrive late or twice, <a href="#ordering-changes">sequence numbers</a> put them in order;</li>
 <li>queries can read data up to <code>max_staleness</code> old, or pay for merging the changes at query time.</li>
@@ -2234,21 +2232,21 @@ right after an update may not show it yet.</li>
 <p>More on <code>max_staleness</code>, its costs and the limits of CDC tables in
 <a href="#change-data-capture">change data capture</a>.</p>
 <p>Each <code>execute()</code> opens a CDC writer and finishes it, which costs a round trip or so. For a
-steady stream of changes keep one writer open with <code>db.create_cdc_writer(..)</code> instead.</p>
+continuous stream of changes keep one writer open with <code>db.create_cdc_writer(..)</code> instead.</p>
 <p>Full example available <a href="https://github.com/abdolence/bigquery-rs/blob/master/examples/update-and-delete.rs">here</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="change-data-capture"><a class="header" href="#change-data-capture">Change data capture</a></h1>
 <p>BigQuery tables are made for appending rows. Change data capture (CDC) is BigQuery’s way to keep
 a table in sync with a changing source instead: each row you write is a change to the row with
-the same primary key, an upsert or a delete, and BigQuery applies the changes for you. There is no
-<code>MERGE</code> or <code>UPDATE</code> statement to run and no staging table to clean up.</p>
+the same primary key, an upsert or a delete. BigQuery applies the changes for you, without a
+<code>MERGE</code> or <code>UPDATE</code> statement or a staging table.</p>
 <p>The typical use is mirroring an OLTP database into BigQuery as a stream. You read the changes of
 a PostgreSQL or MySQL table from its log, and write each one as it comes. The BigQuery table then
 looks like the source table, with a delay you choose.</p>
-<p>This chapter is about the CDC API itself. To update or delete a few rows by primary key,
-<code>db.fluent().update()</code> and <code>db.fluent().delete()</code> are simpler, see
-<a href="#updating-and-deleting">updating and deleting</a>. When to use CDC and when to run <code>UPDATE</code> and
-<code>DELETE</code> statements instead, see <a href="#cdc-or-dml-queries">CDC or DML queries</a>.</p>
+<p>To update or delete a few rows by primary key, <code>db.fluent().update()</code> and <code>db.fluent().delete()</code>
+are simpler than using the CDC API directly, see <a href="#updating-and-deleting">updating and deleting</a>.
+When to use CDC and when to run <code>UPDATE</code> and <code>DELETE</code> statements instead, see
+<a href="#cdc-or-dml-queries">CDC or DML queries</a>.</p>
 <h2 id="how-it-works"><a class="header" href="#how-it-works">How it works</a></h2>
 <p>A CDC table needs a primary key. BigQuery’s keys are <code>NOT ENFORCED</code>: BigQuery never checks them,
 so it is up to you that the key is unique in the source. A key can have up to 16 columns.</p>
@@ -2519,12 +2517,19 @@ BigQuery allows it.</p>
 generated DDL as one parenthesized expression, so it must never carry text from your users. A
 string default is written as its own quoted literal, <code>default_value("'none'")</code>. Descriptions,
 labels and option values are always sent as values or escaped literals.</p>
-<p>The library checks only what it needs itself to build the requests: a column without a type, an
-empty column name or one with <code>.</code> or a control character, two columns that differ only in case,
-<code>renamed_from</code> on a nested field, a partitioning column that is not declared, <code>cluster_by</code> or
-<code>primary_key</code> with no columns, <code>partition_expiration</code> without partitioning and <code>snapshot_first()</code>
-without a recreate opt-in. These fail <code>.plan()</code> and <code>.sync()</code> with <code>InvalidParametersError</code>
-before any request. Lengths, naming rules and label rules are left to BigQuery.</p>
+<p>The library checks only what it needs itself to build the requests. Before any request, <code>.plan()</code>
+and <code>.sync()</code> fail with <code>InvalidParametersError</code> for:</p>
+<ul>
+<li>a column without a type;</li>
+<li>an empty column name, or one with <code>.</code> or a control character;</li>
+<li>two columns that differ only in case;</li>
+<li><code>renamed_from</code> on a nested field;</li>
+<li>a partitioning column that is not declared;</li>
+<li><code>cluster_by</code> or <code>primary_key</code> with no columns;</li>
+<li><code>partition_expiration</code> without partitioning;</li>
+<li><code>snapshot_first()</code> without a recreate opt-in.</li>
+</ul>
+<p>Lengths, naming rules and label rules are left to BigQuery.</p>
 <h2 id="inferring-the-columns-from-a-structure"><a class="header" href="#inferring-the-columns-from-a-structure">Inferring the columns from a structure</a></h2>
 <p>The library can also infer the columns from the structure you read and write the table with, so
 the declaration does not repeat every field. <code>from_type::&lt;T&gt;()</code> goes through the structure’s
@@ -2663,12 +2668,10 @@ them.</li>
 <code>applied</code>, <code>withheld</code>, <code>recreated</code>, <code>snapshot</code> and <code>dropped_data</code>, the last one listing every
 column or row a sync deleted.</p>
 <h2 id="one-statement-owns-one-table"><a class="header" href="#one-statement-owns-one-table">One statement owns one table</a></h2>
-<p>A chain names exactly one table, and that table is the unit of ownership: <code>.prune_undeclared()</code>
-never reaches anything outside it. Several tables need several statements, for example one per
-table in a startup function.</p>
+<p>A chain names exactly one table, and <code>.prune_undeclared()</code> never reaches anything outside that
+table. Several tables need several statements, for example one per table in a startup function.</p>
 <h2 id="what-a-declaration-leaves-out"><a class="header" href="#what-a-declaration-leaves-out">What a declaration leaves out</a></h2>
-<p>What the chain declares is what <code>.sync()</code> makes the table hold. What it leaves undeclared is kept
-as the table has it:</p>
+<p><code>.sync()</code> makes the table hold what the chain declares, and keeps the rest as the table has it:</p>
 <ul>
 <li>an undeclared column, label, clustering, primary key or partitioning is kept and listed under
 <code>withheld</code> with <code>PruneUndeclared</code>;</li>
@@ -2761,8 +2764,8 @@ quick burst, then it starts rejecting them. So a sync sends its first five write
 spaces the rest about 2 seconds apart, and the rate-limit errors are retried.</p>
 <h2 id="rolling-out-a-change"><a class="header" href="#rolling-out-a-change">Rolling out a change</a></h2>
 <p>BigQuery applies a schema change at once, but running writers and readers see it later. During a
-rolling update old and new replicas run side by side, so a sync that removes a column before the
-old replicas stop is the same as removing it under them.</p>
+rolling update old and new replicas run side by side, so a sync must not remove a column until the
+old replicas, which still use it, have stopped.</p>
 <p>So run <code>.sync()</code> once per release, in two steps:</p>
 <ul>
 <li><strong>before the deploy</strong>, the sync without <code>.prune_undeclared()</code>: it adds columns, relaxes REQUIRED,
@@ -2806,8 +2809,10 @@ streaming writer encodes the next batches against it. Nothing is lost on the way
 sync: for 2.1 s in one test and still after 5 minutes in another. A fresh connection accepted
 NULL after 0.4 s and 11.5 s. The library’s streaming writer reconnects by itself once it sees
 the relaxed column, so you only need to reconnect other writers before they send NULL.</li>
-<li><strong>Dropped columns.</strong> For about 9 seconds after a drop, an open writer’s values for the column are
-accepted and lost silently. Then the connection fails with <code>Input schema has more fields than BigQuery schema</code>. That is why a drop waits for the second step.</li>
+<li><strong>Dropped columns.</strong> For about 9 seconds after a drop, BigQuery accepts an open writer’s values
+for the column and returns no error, but the values are lost. Then the connection fails with
+<code>Input schema has more fields than BigQuery schema</code>. That is why a drop waits for the second
+step.</li>
 <li><strong>Readers.</strong> A read with selected fields that names a new or renamed column fails with <code>The following selected fields do not exist in the table schema</code> for about 30 seconds after the sync.
 A read without selected fields sees the change at once.</li>
 </ul>
@@ -2833,11 +2838,12 @@ A read without selected fields sees the change at once.</li>
 <p>When the table has <code>customer</code> and no <code>customer_name</code>, <code>.sync()</code> renames it with <code>RENAME COLUMN</code> and
 the values are kept. Once the table has <code>customer_name</code>, the declaration is a no-op, so it can stay
 in the code for a while.</p>
-<p>For writers a rename is a drop of the old name: a writer still sending <code>customer</code> loses that value
-silently for a few seconds and then fails. <code>renamed_from(..)</code> is not held back by
-<code>.prune_undeclared()</code>, so the rename runs in whichever sync carries it. Be aware not to add
-<code>renamed_from(..)</code> to the declaration the first step runs: add it only to the one used after the
-rollout, once the writers have moved to the new name. Only top-level columns can be renamed.</p>
+<p>For writers a rename is a drop of the old name: for a few seconds a writer still sending
+<code>customer</code> gets no error although that value is lost, and then the writer fails.
+<code>renamed_from(..)</code> is not held back by <code>.prune_undeclared()</code>, so the rename runs in whichever sync
+carries it. Be aware not to add <code>renamed_from(..)</code> to the declaration the first step runs: add it
+only to the one used after the rollout, once the writers have moved to the new name. Only top-level
+columns can be renamed.</p>
 <p>Full example available <a href="https://github.com/abdolence/bigquery-rs/blob/master/examples/schema-sync.rs">here</a>.</p>
 <h2 id="widening-a-column"><a class="header" href="#widening-a-column">Widening a column</a></h2>
 <p>A declared type that is wider than the column’s is withheld with <code>AllowWidening</code> until
@@ -2916,8 +2922,7 @@ ways, and the library picks one by what changes:</p>
 <p>The plan lists the row access policies that will be lost, and <code>BigQueryRecreate</code> names the method.
 The snapshot is named <code>&lt;table&gt;_snapshot_&lt;unix seconds&gt;</code> in the same dataset, and the library never
 deletes it.</p>
-<p>These are the limits of a recreate, as measured against BigQuery, and the library does not hide
-any of them:</p>
+<p>These are the limits of a recreate, as measured against BigQuery:</p>
 <ul>
 <li><strong><code>num_rows</code> lags Storage Write.</strong> Rows written through committed or pending streams show in
 <code>num_rows</code> after 60 to 70 seconds, and rows on the default stream can take more than 5 minutes.
@@ -2984,7 +2989,7 @@ let orders = dataset.table(table);
 </span>
 assert!(BigQueryDatasetId::new("shop.eu").is_err());
 <span class="boring">Ok::&lt;(), bigquery::errors::BigQueryError&gt;(())</span></code></pre>
-<p>The check is deliberately narrow. An ID is rejected when it is empty, longer than 1,024 bytes, or
+<p>The check is narrow. An ID is rejected when it is empty, longer than 1,024 bytes, or
 holds a control character or any of <code>`</code>, <code>'</code>, <code>"</code>, <code>\</code>, <code>.</code>, <code>/</code>, <code>$</code> and <code>@</code>, since those
 would change a resource path, a dotted reference or SQL text built from the ID. BigQuery’s full
 naming rules are left to BigQuery, so an ID that passes here can still be refused by the call that
@@ -3368,7 +3373,7 @@ TIMESTAMP ends of a <code>RANGE&lt;TIMESTAMP&gt;</code>.</p>
 <p>TIMESTAMP columns with picosecond precision (<code>timestamp_precision = 12</code>) are not supported yet, and
 fail with <code>UnsupportedType</code>.</p>
 <h3 id="temporal-wrappers"><a class="header" href="#temporal-wrappers">Temporal wrappers</a></h3>
-<p>jiff’s serde speaks text only, so a plain jiff field is printed as text by the codec and parsed by
+<p>jiff’s serde uses text only, so a plain jiff field is printed as text by the codec and parsed by
 jiff, on both read and write. The wrappers keep the jiff types and skip the text:</p>
 <ul>
 <li><code>BigQueryTimestamp(pub jiff::Timestamp)</code>;</li>
@@ -4172,10 +4177,10 @@ precision;</li>
 <li>Python <code>google-cloud-bigquery</code> with <code>google-cloud-bigquery-storage</code> and <code>pyarrow</code>;</li>
 <li>the <code>bq</code> CLI, for query latency only.</li>
 </ul>
-<p>The numbers are from 2026-10-05, on <code>master</code> after 0.5.0, commit <code>5f30c65</code>: the full run of
-every scenario, a second run of the query scenarios with <code>bq</code>, the query run, and a rerun of the
-Arrow write. They depend a lot on the network, so treat them as a comparison between the clients
-on one connection, not as absolute figures.</p>
+<p>The numbers are from 2026-10-05, on <code>master</code> after 0.5.0, commit <code>5f30c65</code>. They come from three
+runs: the full run of every scenario; the query run, a second run of the query scenarios with <code>bq</code>;
+and the rerun of the Arrow write. The numbers depend a lot on the network, so treat them as a
+comparison between the clients on one connection, not as absolute figures.</p>
 <h2 id="method"><a class="header" href="#method">Method</a></h2>
 <ul>
 <li><strong>Machine:</strong> Intel Core i7-10700K, 16 threads, 64 GB RAM, Linux 7.2, CPU governor
@@ -4235,7 +4240,7 @@ The Arrow write of the library takes the same 25,000-row batches.</li>
 <p>Rust code was built in release mode with rustc 1.98.1.</p>
 <h2 id="what-each-client-does"><a class="header" href="#what-each-client-does">What each client does</a></h2>
 <p>The paths below were checked in each client’s source for the versions above, and the harness
-records which one each run actually took:</p>
+records which one each run took:</p>
 <ul>
 <li><strong>This library:</strong> everything over gRPC. A query goes through the v2 <code>Query</code> call with an
 Arrow result and <code>JOB_CREATION_OPTIONAL</code> by default (<code>.job_creation_required()</code> turns it off);
@@ -4370,12 +4375,12 @@ the median.</p>
 </div>
 <p>The official crate has no typed Storage Read, so its typed path is a query, and a <code>SELECT *</code>
 query bills the table: 215 MB per run. Its <code>FromRow</code> took about 1.09 s of the 95 s.</p>
-<p>Raw Arrow scans are about the same speed in all three clients, and the library has no advantage
-there. The official crate was 7% slower in this run and 1% faster in the previous one, on
-2026-10-04, so the difference is within the variation between runs. Every client moved about
-150 MB per scan on the network interface at the same 14-16 MB/s.</p>
-<p>Python’s <code>to_dataframe()</code> builds a pandas frame with typed columns, not row objects, so it is the
-closest Python has to typed rows rather than the same thing.</p>
+<p>Raw Arrow scans are about the same speed in all three clients. The official crate was 7% slower in
+this run and 1% faster in the previous one, on 2026-10-04, so the difference is within the variation
+between runs. Every client moved about 150 MB per scan on the network interface at the same
+14-16 MB/s.</p>
+<p>Python’s <code>to_dataframe()</code> is the closest Python has to typed rows. It builds a pandas frame with
+typed columns, not row objects.</p>
 <h2 id="storage-write"><a class="header" href="#storage-write">Storage Write</a></h2>
 <p>1M rows of the scan table’s shape into the default stream, per run.</p>
 <p>From Rust structures, from the full run:</p>
@@ -4413,7 +4418,7 @@ are the IPC encoding and the appends. Both sent the same bytes, 40 requests each
 noise. Two later sessions on 0.6.0 gave 37.907 s against 35.840 s (10 runs each) and 37.446 s
 against 39.607 s (6 runs each), so the order flips. Over all 26 and 25 runs the medians are
 37.58 s and 36.36 s, and a rank test does not tell the two clients apart (z = 1.07).</p>
-<p>Both writes are limited by the same thing: how fast BigQuery takes in one <code>AppendRows</code> stream.
+<p>Both writes are limited by how fast BigQuery takes in one <code>AppendRows</code> stream.
 From here it is about 6 MB/s, one 5.5 MB request acknowledged every 0.9 s or so, with the same
 cadence in both clients. The HTTP/2 window is 1 MiB and TCP had only about 64 KB in flight, so
 neither the client nor the upload of the connection is the limit. Two inserts in parallel, each

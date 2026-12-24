@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-8f20f150.js";
+            window.path_to_searchindex_js = "searchindex-ca39a412.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -197,7 +197,7 @@ one for the whole table.</p>
 <p>Use <code>update()</code> and <code>delete()</code> when:</p>
 <ul>
 <li>you change rows by primary key, and have the whole row for an update;</li>
-<li>changes come often, one by one or as a steady stream, like mirroring an OLTP database. A CDC
+<li>changes come often, one by one or continuously, like mirroring an OLTP database. A CDC
 change is a Storage Write API write, so it does not wait in the DML queue below;</li>
 <li>a change can arrive late or twice, <a href="#ordering-changes">sequence numbers</a> put them in order;</li>
 <li>queries can read data up to <code>max_staleness</code> old, or pay for merging the changes at query time.</li>
@@ -453,7 +453,7 @@ right after an update may not show it yet.</li>
 <p>More on <code>max_staleness</code>, its costs and the limits of CDC tables in
 <a href="./cdc.html">change data capture</a>.</p>
 <p>Each <code>execute()</code> opens a CDC writer and finishes it, which costs a round trip or so. For a
-steady stream of changes keep one writer open with <code>db.create_cdc_writer(..)</code> instead.</p>
+continuous stream of changes keep one writer open with <code>db.create_cdc_writer(..)</code> instead.</p>
 <p>Full example available <a href="https://github.com/abdolence/bigquery-rs/blob/master/examples/update-and-delete.rs">here</a>.</p>
 
                     </main>

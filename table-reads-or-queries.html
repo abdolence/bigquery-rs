@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "navy";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-8f20f150.js";
+            window.path_to_searchindex_js = "searchindex-ca39a412.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-0dc013e9.js"></script>
@@ -275,7 +275,7 @@ call, while a table read opens a session first;</li>
 <li><strong>Arrow for your own processing</strong>: either, both have <code>record_batches()</code>.</li>
 </ul>
 <h2 id="many-rows-from-a-complex-query"><a class="header" href="#many-rows-from-a-complex-query">Many rows from a complex query</a></h2>
-<p>A query with joins or aggregates that returns a lot of rows needs no table of your own and no
+<p>A query with joins or aggregates can return a lot of rows without a table of your own or a
 second step. BigQuery writes every query result to a temporary table, and the library reads a
 large one from there through the Storage Read API, in parallel streams, see
 <a href="./queries.html#where-the-rows-come-from">Where the rows come from</a>. Stream the rows instead of
