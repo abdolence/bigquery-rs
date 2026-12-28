@@ -47,7 +47,7 @@ Cargo.toml:
 
 ```toml
 [dependencies]
-bigquery = "0.10"
+bigquery = "0.11"
 ```
 
 ```rust,no_run
@@ -159,6 +159,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 If you see `no process-level CryptoProvider available`, see
 [Crypto provider error](https://bigquery-rust.abdolence.dev/getting-started.html#crypto-provider-error).
+
+## Migrating from 0.10
+
+0.11 moves to gcloud-sdk 0.35, which uses rustls instead of native-tls with the default `tls-roots`
+feature. The crate no longer depends on OpenSSL, and the roots still come from the system. Nothing
+changes in code with the default features.
+
+- MSRV is 1.93, the MSRV of google-cloud-auth 1.20;
+- with `tls-roots` and without `auth-default-crypto`, install a rustls provider before creating a
+  client, whatever the credentials are, see
+  [Crypto provider](https://bigquery-rust.abdolence.dev/getting-started.html#crypto-provider);
+- an application that got native-tls for its own `reqwest` clients through `bigquery` enables the
+  `native-tls` feature of `reqwest` itself.
+
+The certificate changes are in the
+[migration guide of gcloud-sdk](https://github.com/abdolence/gcloud-sdk-rs/blob/v0.35.0/MIGRATING.md#from-034-to-035).
 
 ## Migrating from 0.9
 

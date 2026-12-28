@@ -4,7 +4,7 @@ Cargo.toml:
 
 ```toml
 [dependencies]
-bigquery = "0.10"
+bigquery = "0.11"
 ```
 
 The default feature `tls-roots` uses the native TLS roots of your system. Use
@@ -14,7 +14,7 @@ enable it again, see [Crypto provider](#crypto-provider):
 
 ```toml
 [dependencies]
-bigquery = { version = "0.10", default-features = false, features = ["tls-webpki-roots", "auth-default-crypto"] }
+bigquery = { version = "0.11", default-features = false, features = ["tls-webpki-roots", "auth-default-crypto"] }
 ```
 
 ## Crypto provider
@@ -24,19 +24,20 @@ The default feature `auth-default-crypto` gives it the aws-lc-rs provider, which
 sources.
 
 `tls-webpki-roots` builds aws-lc-rs for rustls already, so `auth-default-crypto` adds no C build
-with it. `tls-roots` without `auth-default-crypto` builds no aws-lc-rs.
+with it. `tls-roots` without `auth-default-crypto` brings no provider, and the HTTPS requests to the
+metadata server and the token endpoints need one too, with any credentials.
 
 Without `auth-default-crypto`, install a rustls provider before creating a client, with the same
 `rustls` version as `google-cloud-auth` (0.23):
 
 ```toml
 [dependencies]
-bigquery = { version = "0.10", default-features = false, features = ["tls-roots"] }
-rustls = { version = "0.23", default-features = false, features = ["ring"] }
+bigquery = { version = "0.11", default-features = false, features = ["tls-roots"] }
+rustls = "0.23"
 ```
 
 ```rust,ignore
-rustls::crypto::ring::default_provider().install_default().expect("Failed to install rustls crypto provider");
+rustls::crypto::aws_lc_rs::default_provider().install_default().expect("Failed to install rustls crypto provider");
 ```
 
 Without a provider:
